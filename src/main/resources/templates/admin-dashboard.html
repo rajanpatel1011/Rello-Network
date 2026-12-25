@@ -4,18 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Administration | Alumni Network</title>
+    <th:block th:replace="~{fragments/admin-layout :: adminAssets}"></th:block>
 </head>
-<body>
+<body class="admin-page">
 <header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
 <aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
 <main>
     <h2>Dashboard</h2>
     <p>Choose an administration workflow from the navigation.</p>
-    <nav aria-label="Moderator workflows">
-        <a th:href="@{/moderation/document-requests}">Document requests</a>
-        <a th:href="@{/moderation/user-requests}">User requests</a>
-        <a th:href="@{/moderation/moderator-requests}">Moderator requests</a>
-        <a th:href="@{/moderation/reported-users}">Reported users</a>
+    <nav aria-label="Administrator workflows">
+        <a th:href="@{/admin/user-applications}">User applications</a>
+        <a th:href="@{/admin/initial-users}">Initial users</a>
+        <a th:href="@{/admin/initial-moderators}">Initial moderators</a>
+        <a th:href="@{/admin/news}">News</a>
+        <a th:href="@{/admin/events}">Events</a>
+        <a th:href="@{/admin/help-support}">Help/support</a>
     </nav>
 </main>
 </body>

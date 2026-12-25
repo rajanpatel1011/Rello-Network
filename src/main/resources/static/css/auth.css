@@ -1,0 +1,237 @@
+body.auth-page {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    margin: 0;
+    color: #302823;
+    background: #f4ecdd;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.auth-content {
+    display: grid;
+    width: 100%;
+    flex: 1;
+    place-items: center;
+    padding: 2rem 1rem;
+}
+
+.auth-content-signup {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+}
+
+.auth-card {
+    width: min(100%, 460px);
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    border: 1px solid rgba(48, 40, 35, .08);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(48, 40, 35, .12);
+}
+
+.auth-card-signup {
+    width: min(100%, 760px);
+}
+
+.auth-heading {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.auth-eyebrow {
+    margin: 0 0 .45rem;
+    color: #c94318;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.auth-heading h1 {
+    margin: 0;
+    color: #302823;
+    font-size: clamp(1.8rem, 5vw, 2.25rem);
+}
+
+.auth-heading > p:last-child {
+    margin: .65rem 0 0;
+    color: #6b625d;
+    line-height: 1.5;
+}
+
+.auth-error {
+    margin: 0 0 1rem;
+    padding: .75rem 1rem;
+    border: 1px solid #e8b6aa;
+    border-radius: 6px;
+    color: #8e2f1e;
+    background: #fff3f0;
+    line-height: 1.4;
+}
+
+.auth-form {
+    display: grid;
+    gap: 1rem;
+}
+
+.auth-field {
+    min-width: 0;
+}
+
+.auth-field label,
+.auth-gender legend {
+    display: block;
+    margin-bottom: .4rem;
+    color: #413832;
+    font-size: .92rem;
+    font-weight: 700;
+}
+
+.auth-field input,
+.auth-field select {
+    width: 100%;
+    min-height: 44px;
+    padding: .65rem .75rem;
+    border: 1px solid #cfc7c1;
+    border-radius: 6px;
+    color: #302823;
+    background: #fff;
+    font: inherit;
+}
+
+.auth-field input:focus,
+.auth-field select:focus {
+    border-color: #f25c27;
+    outline: 3px solid rgba(242, 92, 39, .18);
+}
+
+.auth-button {
+    width: 100%;
+    min-height: 46px;
+    padding: .7rem 1rem;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    background: #e95220;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s ease;
+}
+
+.auth-button:hover:not(:disabled),
+.auth-button:focus-visible {
+    background: #c94318;
+}
+
+.auth-button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.auth-form-signup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.auth-form-signup > .auth-button {
+    grid-column: 1 / -1;
+}
+
+.auth-gender {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 1.5rem;
+    min-width: 0;
+    margin: 0;
+    padding: .65rem .75rem;
+    border: 1px solid #cfc7c1;
+    border-radius: 6px;
+}
+
+.auth-gender legend {
+    float: left;
+    width: 100%;
+    margin: 0 0 .5rem;
+}
+
+.auth-gender label {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    white-space: nowrap;
+}
+
+.auth-gender input {
+    accent-color: #e95220;
+}
+
+#verificationForm[hidden] {
+    display: none;
+}
+
+.auth-form-verification {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+}
+
+.auth-form-verification .auth-button {
+    width: auto;
+}
+
+.auth-status {
+    min-height: 1.5em;
+    margin: 1rem 0 0;
+    color: #514840;
+    line-height: 1.5;
+}
+
+.auth-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .35rem .65rem;
+    margin: 1.25rem 0 0;
+    color: #6b625d;
+    font-size: .92rem;
+}
+
+.auth-links a {
+    color: #c94318;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-links a:hover,
+.auth-links a:focus-visible {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .site-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .site-nav {
+        align-self: flex-end;
+    }
+
+    .auth-form-signup {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .auth-gender,
+    .auth-form-signup > .auth-button {
+        grid-column: auto;
+    }
+
+    .auth-form-verification {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .auth-form-verification .auth-button {
+        width: 100%;
+    }
+}

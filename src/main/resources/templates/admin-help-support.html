@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Help and support | Alumni Network</title>
+    <th:block th:replace="~{fragments/admin-layout :: adminAssets}"></th:block>
 </head>
-<body>
+<body class="admin-page">
 <header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
 <aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
 <main>
@@ -29,7 +30,8 @@
                 </form>
             </td>
             <td>
-                <form th:action="@{/admin/help-support/{id}/delete(id=${request.h_id})}" method="post">
+                <form th:action="@{/admin/help-support/{id}/delete(id=${request.h_id})}" method="post"
+                      data-confirm="Delete this support request?">
                     <button type="submit">Delete request</button>
                 </form>
             </td>

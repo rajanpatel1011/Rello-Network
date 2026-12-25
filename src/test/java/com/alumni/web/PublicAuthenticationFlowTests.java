@@ -74,6 +74,50 @@ class PublicAuthenticationFlowTests {
 	}
 
 	@Test
+	void authenticationPagesRenderTheirFormsAndStylesheets() throws Exception {
+		mockMvc.perform(get("/login"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.allOf(
+						org.hamcrest.Matchers.containsString("auth-card-login"),
+						org.hamcrest.Matchers.containsString("id=\"loginForm\""),
+						org.hamcrest.Matchers.containsString("name=\"uid\""),
+						org.hamcrest.Matchers.containsString("name=\"pwd\""),
+						org.hamcrest.Matchers.containsString("href=\"/css/auth.css\""))));
+
+		try (var branches = mockConstruction(BranchDrpBO.class,
+				(mock, context) -> when(mock.branch()).thenReturn(List.of()));
+				var years = mockConstruction(PassoutYrDrpBO.class,
+						(mock, context) -> when(mock.p_years()).thenReturn(List.of()))) {
+			mockMvc.perform(get("/signup"))
+					.andExpect(status().isOk())
+					.andExpect(content().string(org.hamcrest.Matchers.allOf(
+							org.hamcrest.Matchers.containsString("auth-card-signup"),
+							org.hamcrest.Matchers.containsString("id=\"signupForm\""),
+							org.hamcrest.Matchers.containsString("id=\"verificationForm\""),
+							org.hamcrest.Matchers.containsString("name=\"inputEmail\""),
+							org.hamcrest.Matchers.containsString("href=\"/css/auth.css\""),
+							org.hamcrest.Matchers.containsString("src=\"/js/registration.js\""))));
+		}
+
+		mockMvc.perform(get("/css/auth.css"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.containsString(".auth-card")));
+	}
+
+	@Test
+	void signupPageLoadsRegistrationOptionsFromTheEmbeddedDatabase() throws Exception {
+		mockMvc.perform(get("/signup"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.allOf(
+						org.hamcrest.Matchers.containsString("Information Technology"),
+						org.hamcrest.Matchers.containsString("Computer Engineering"),
+						org.hamcrest.Matchers.containsString("2001"),
+						org.hamcrest.Matchers.containsString("2015"))))
+				.andExpect(content().string(org.hamcrest.Matchers.not(
+						org.hamcrest.Matchers.containsString("Registration options are temporarily unavailable."))));
+	}
+
+	@Test
 	void memberDashboardShellUrlsRedirectToTheModernHome() throws Exception {
 		mockMvc.perform(get("/member.jsp"))
 				.andExpect(status().is3xxRedirection())

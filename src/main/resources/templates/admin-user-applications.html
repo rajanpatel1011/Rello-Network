@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>User applications</title></head>
-<body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User applications | Alumni Network</title>
+    <th:block th:replace="~{fragments/admin-layout :: adminAssets}"></th:block>
+</head>
+<body class="admin-page">
 <header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
 <aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
 <main>
@@ -21,7 +26,8 @@
                     <input type="hidden" name="status" th:value="${item.status == 1 ? 'ready' : 'pending'}">
                     <button type="submit" th:text="${item.status == 1 ? 'Mark ready' : 'Mark pending'}">Update</button>
                 </form>
-                <form th:action="@{/admin/user-applications/{id}/delete(id=${item.doc_Id})}" method="post">
+                <form th:action="@{/admin/user-applications/{id}/delete(id=${item.doc_Id})}" method="post"
+                      data-confirm="Delete this user application?">
                     <button type="submit">Delete</button>
                 </form>
             </td>

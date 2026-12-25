@@ -4,20 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Log in | Alumni Network</title>
-    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
 </head>
-<body>
-<main>
-    <h1>Log in</h1>
-    <p class="error" role="alert" th:if="${error != null}" th:text="${error}"></p>
-    <form th:action="@{/Login}" method="post">
-        <label for="inputUname">Username</label>
-        <input id="inputUname" name="uid" type="text" autocomplete="username" required>
-        <label for="inputPWD">Password</label>
-        <input id="inputPWD" name="pwd" type="password" autocomplete="current-password" required>
-        <button type="submit">Log in</button>
-    </form>
-    <p><a th:href="@{/}">Home</a> · <a th:href="@{/signup}">Create an account</a></p>
+<body class="auth-page">
+<header class="site-header">
+    <div class="site-title">C.G. Patel Institute of Technology</div>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/signup}">Sign up</a>
+    </nav>
+</header>
+<main class="auth-content">
+    <section class="auth-card auth-card-login">
+        <div class="auth-heading">
+            <p class="auth-eyebrow">Alumni Network</p>
+            <h1>Log in</h1>
+            <p>Welcome back. Sign in to reconnect with your alumni community.</p>
+        </div>
+        <p class="auth-error" role="alert" th:if="${error != null}" th:text="${error}"></p>
+        <form id="loginForm" class="auth-form" th:action="@{/Login}" method="post">
+            <div class="auth-field">
+                <label for="inputUname">Username</label>
+                <input id="inputUname" name="uid" type="text" autocomplete="username" required>
+            </div>
+            <div class="auth-field">
+                <label for="inputPWD">Password</label>
+                <input id="inputPWD" name="pwd" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="auth-button" type="submit">Log in</button>
+        </form>
+        <p class="auth-links"><a th:href="@{/}">Home</a><span>New here?</span><a th:href="@{/signup}">Create an account</a></p>
+    </section>
 </main>
 </body>
 </html>

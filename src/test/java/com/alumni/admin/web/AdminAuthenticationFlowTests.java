@@ -29,7 +29,20 @@ class AdminAuthenticationFlowTests {
     void anonymousAdminLoginPageRenders() throws Exception {
         mockMvc.perform(get("/admin/login"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("admin-login"));
+                .andExpect(view().name("admin-login"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/css/admin.css\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("src=\"/js/admin.js\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("class=\"admin-login-card\"")));
+    }
+
+    @Test
+    void adminStylesAndScriptsAreServed() throws Exception {
+        mockMvc.perform(get("/css/admin.css"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(".admin-header")));
+        mockMvc.perform(get("/js/admin.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("data-admin-menu-toggle")));
     }
 
     @Test
@@ -85,11 +98,18 @@ class AdminAuthenticationFlowTests {
         mockMvc.perform(get("/admin/dashboard").session(session))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin-dashboard"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("admin-menu-toggle")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Signed in as admin")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("User applications")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/initial-users")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/initial-moderators")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/news")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/events")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/help-support")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/logout")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Moderator workflows")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Administrator workflows")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("/moderation/"))));
     }
 
     @Test

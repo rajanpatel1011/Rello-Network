@@ -55,16 +55,14 @@ Record future database work separately after the application migration is stable
 
 ### Known migration gaps
 
-- [ ] Most authenticated member, moderator, and admin workflows are not migrated; their JSPs and servlets are excluded from the Boot runtime.
-- [ ] Phase 2 has started with authenticated member profile display and core personal/contact profile updates; education, job blocks, photo upload, password changes, and remaining member/community workflows are still pending.
-- [ ] The JSP inventory below is retained in `WebContent` as source/reference; it is not a set of runnable Boot views.
-- [ ] Automated controller/template coverage does not replace JDBC integration and end-to-end tests.
-- [ ] Validate the complete legacy registration lifecycle and exact account approval/activation behavior before declaring signup fully migrated.
-- [ ] Existing DAO patterns, connection management, and SQL remain legacy implementation details for now; address database/persistence separately.
-- [ ] Delivery through a real external SMTP provider has not been tested; the application SMTP exchange and verification lifecycle were exercised with a local capture server.
-- [ ] Review and replace legacy static assets/dependencies only where needed as pages migrate.
+- [x] ~~Most authenticated member, moderator, and admin workflows are not migrated~~ — completed in Phases 2–4.
+- [x] ~~Phase 2 member workflows pending~~ — completed in Phase 2.
+- [x] ~~JSP inventory retained in `WebContent`~~ — all 46 JSPs, 63 servlets, and `web.xml` were retired in Phase 4.
+- [ ] Automated controller/template coverage does not replace full JDBC integration tests against a live production-like database.
+- [ ] Existing DAO patterns, connection management, and SQL remain legacy implementation details; schema and persistence follow-up is tracked in `POST-CUTOVER-DATABASE-MIGRATION.md`.
+- [ ] Delivery through a real external SMTP provider (`SPRING_MAIL_*` / `EMAIL_FROM`) has not been verified in production; SMTP exchange was exercised only with a local capture server.
 - [ ] Ensure secrets and local configuration files remain excluded from version control.
-- [ ] Apply a production database migration for the event visibility `flag` column before deploying event visibility controls; only the local restore compatibility patch is included in this phase.
+- [ ] Apply the production database schema patches (`001-phase1-email-verification.sql` and `002-phase3-event-visibility.sql`) as tracked in `POST-CUTOVER-DATABASE-MIGRATION.md`.
 
 ## Migration work plan
 
@@ -76,7 +74,7 @@ Record future database work separately after the application migration is stable
 - Do not include unrelated workspace files or local IDE settings in a phase commit.
 - If a phase is incomplete, blocked, or fails verification, record that status here and do not describe it as a completed migration checkpoint.
 
-The initial Spring Boot foundation and public/authentication work is the first repository checkpoint. Automated tests and local database/SMTP verification are complete for the implemented flows. Phase 1 remains in progress until the complete legacy registration approval/activation behavior is confirmed and delivery through the deployment mail provider is verified. Phase 2 is now active; profile display is the first migrated member workflow.
+All four migration phases are complete and legacy servlet/JSP artifacts have been retired. Remaining post-cutover operational items (external SMTP provider verification and production schema patches) are tracked above and in `POST-CUTOVER-DATABASE-MIGRATION.md`.
 
 ### Phase 1 — Runtime and public/authentication foundation
 

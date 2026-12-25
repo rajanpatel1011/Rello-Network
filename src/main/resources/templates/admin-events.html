@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Manage events | Alumni Network</title>
+    <th:block th:replace="~{fragments/admin-layout :: adminAssets}"></th:block>
 </head>
-<body>
+<body class="admin-page">
 <header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
 <aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
 <main>
@@ -28,7 +29,8 @@
                     <input type="hidden" name="visible" th:value="${event.flag == 1 ? 0 : 1}">
                     <button type="submit" th:text="${event.flag == 1 ? 'Hide' : 'Show'}">Hide</button>
                 </form>
-                <form th:action="@{/admin/events/{id}/delete(id=${event.event_id})}" method="post">
+                <form th:action="@{/admin/events/{id}/delete(id=${event.event_id})}" method="post"
+                      data-confirm="Delete this event?">
                     <button type="submit">Delete</button>
                 </form>
             </td>

@@ -1,18 +1,29 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Add initial user</title></head>
-<body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add initial user | Alumni Network</title>
+    <th:block th:replace="~{fragments/admin-layout :: adminAssets}"></th:block>
+</head>
+<body class="admin-page">
 <header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
 <aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
 <main>
     <h2>Add initial user</h2>
+    <p class="admin-notice" role="status" th:if="${notice != null}" th:text="${notice}"></p>
+    <p class="admin-error" role="alert" th:if="${error != null}" th:text="${error}"></p>
     <form th:action="@{/admin/initial-users}" method="post">
         <label>User ID <input name="uid" maxlength="50" required></label>
         <label>Password <input name="pwd" type="password" maxlength="50" required></label>
         <label>Confirm password <input name="cpwd" type="password" maxlength="50" required></label>
         <label>First name <input name="fname" maxlength="50" required></label>
         <label>Last name <input name="lname" maxlength="50" required></label>
-        <label>Gender <input name="gender" maxlength="20" required></label>
+        <fieldset>
+            <legend>Gender</legend>
+            <label><input type="radio" name="gender" value="m" required> Male</label>
+            <label><input type="radio" name="gender" value="f"> Female</label>
+        </fieldset>
         <label>Date of birth <input name="dob" type="date" required></label>
         <label>Email <input name="email" type="email" maxlength="50" required></label>
         <label>Enrollment <input name="enrno" maxlength="50" required></label>

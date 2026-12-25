@@ -10,6 +10,8 @@ Alumni Network has been migrated from a Java Servlet/JSP application to Spring B
 
 ## Run locally
 
+Without database environment variables, the app uses an in-memory H2 database and seeds the branch and pass-out-year options needed by the sign-up form. This data is reset when the app restarts. To use the full persistent legacy dataset, start MariaDB as described below.
+
 The existing JDBC layer reads `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` environment variables, or the local `config/database.properties` file. To start a disposable local MariaDB and restore the included legacy data plus the Phase 1 verification schema, run:
 
 ```sh
@@ -27,6 +29,7 @@ For an already installed local MySQL or MariaDB, restore and patch a fresh local
 mysql -u root -p < src/database/aumninw.sql
 mysql -u root -p aumninw < database/migrations/001-phase1-email-verification.sql
 mysql -u root -p aumninw < database/migrations/002-phase3-event-visibility.sql
+mysql -u root -p aumninw < database/migrations/003-admin-accounts.sql
 mysql -u root -p -e "CREATE USER IF NOT EXISTS 'alumni_local'@'localhost' IDENTIFIED BY 'choose-a-local-password'; GRANT ALL PRIVILEGES ON aumninw.* TO 'alumni_local'@'localhost';"
 export DB_URL=jdbc:mysql://127.0.0.1:3306/aumninw
 export DB_USERNAME=alumni_local
@@ -48,6 +51,10 @@ mvn spring-boot:run
 ```
 
 The packaged application can be built with `mvn package` and started with `java -jar target/Alumni-Network-1.0.3.jar`. The server port defaults to 8080 and can be overridden with `SERVER_PORT`.
+
+### Initial administrator
+
+There is no public administrator sign-up. To create the first administrator locally, copy `config/admin-bootstrap.properties.example` to `config/admin-bootstrap.properties` and set `alumni.admin.bootstrap.username` and `alumni.admin.bootstrap.password`. The local file is git-ignored; never commit real credentials. For deployment, provide `ALUMNI_ADMIN_BOOTSTRAP_USERNAME` and `ALUMNI_ADMIN_BOOTSTRAP_PASSWORD` through the secret manager instead. The password must be 12-72 UTF-8 bytes. The app creates an administrator only when the `admin_accounts` table is empty, stores a BCrypt hash, and skips bootstrap once an account exists. Remove the bootstrap secrets after the account is created. The default in-memory H2 database is reset on restart, so use persistent storage or configure bootstrap credentials again when running with in-memory H2.
 
 ## Migration status
 

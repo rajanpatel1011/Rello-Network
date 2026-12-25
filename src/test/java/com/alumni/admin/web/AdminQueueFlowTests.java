@@ -9,8 +9,12 @@ import com.alumni.admin.bo.InitUserBO;
 import com.alumni.admin.bo.UserAppBO;
 import com.alumni.admin.bo.BranchBO;
 import com.alumni.admin.bo.PassoutYearBO;
+import com.alumni.admin.dao.InitModDAO;
+import com.alumni.admin.dao.InitUserDAO;
+import com.alumni.admin.dao.UserAppDAO;
 import com.alumni.beans.BranchDrpBEAN;
 import com.alumni.beans.PassoutYrDrpBEAN;
+import com.alumni.dao.ConnectionDAO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,8 +23,12 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.util.List;
+import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -49,6 +57,46 @@ class AdminQueueFlowTests {
 
     @MockitoBean
     private PassoutYearBO passoutYearBO;
+
+    @Test
+    void applicationQueueLoadsAsEmptyWhenNoApplicationsExist() throws Exception {
+        assertTrue(new UserAppDAO().displayListOfApp().isEmpty());
+    }
+
+    @Test
+    void initialModeratorQueueLoadsAsEmptyWhenNoCandidatesExist() throws Exception {
+        assertTrue(new InitModDAO().getIntUserList().isEmpty());
+    }
+
+    @Test
+    void initialUserCanBeCreatedWithDateOfBirth() throws Exception {
+        InitBEAN user = new InitBEAN();
+        user.setUID("test-" + UUID.randomUUID().toString().substring(0, 8));
+        user.setPwd("test-password");
+        user.setFname("Test");
+        user.setLname("Alumni");
+        user.setGender("m");
+        user.setDob(java.sql.Date.valueOf("2000-01-15"));
+        user.setEmailId(user.getUID() + "@example.com");
+        user.setEnrNo(user.getUID());
+        user.setBranch(3);
+        user.setPassyear(15);
+
+        try {
+            assertTrue(Boolean.TRUE.equals(new InitUserDAO().adduser(user).getSuccess()));
+        } finally {
+            try (Connection connection = ConnectionDAO.getConnection();
+                 PreparedStatement deleteInitialUser = connection.prepareStatement(
+                         "DELETE FROM init_users WHERE m_Id IN (SELECT m_Id FROM members WHERE u_Id=?)");
+                 PreparedStatement deleteMember = connection.prepareStatement(
+                         "DELETE FROM members WHERE u_Id=?")) {
+                deleteInitialUser.setString(1, user.getUID());
+                deleteInitialUser.executeUpdate();
+                deleteMember.setString(1, user.getUID());
+                deleteMember.executeUpdate();
+            }
+        }
+    }
 
     @Test
     void unauthenticatedApplicationQueueIsUnauthorized() throws Exception {
@@ -157,6 +205,16 @@ class AdminQueueFlowTests {
     }
 
     @Test
+    void successfulInitialUserCreationShowsConfirmation() throws Exception {
+        mockMvc.perform(get("/admin/initial-users")
+                        .session(session(admin()))
+                        .param("notice", "created"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Initial user created successfully.")));
+    }
+
+    @Test
     void initialUserCreationUsesSubmittedData() throws Exception {
         InitBEAN created = new InitBEAN();
         created.setSuccess(true);
@@ -184,6 +242,41 @@ class AdminQueueFlowTests {
                                 && "Ravi".equals(user.getFname())
                                 && 3 == user.getBranch()
                                 && 15 == user.getPassyear()));
+    }
+
+    @Test
+    void invalidInitialUserSubmissionShowsFormErrorInsteadOfWhitelabel() throws Exception {
+        mockMvc.perform(post("/admin/initial-users")
+                        .session(session(admin())))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("admin-initial-users"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Complete all fields and ensure the passwords match.")));
+
+        verify(initUserBO, never()).adduser(any());
+    }
+
+    @Test
+    void fullGenderNameIsRejectedWithFormFeedback() throws Exception {
+        mockMvc.perform(post("/admin/initial-users")
+                        .session(session(admin()))
+                        .param("uid", "ravi")
+                        .param("pwd", "secret")
+                        .param("cpwd", "secret")
+                        .param("fname", "Ravi")
+                        .param("lname", "Shah")
+                        .param("gender", "Male")
+                        .param("dob", "2000-01-01")
+                        .param("email", "ravi@example.com")
+                        .param("branch", "3")
+                        .param("inputPassyr", "15")
+                        .param("enrno", "ENR-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("admin-initial-users"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Choose Male or Female for gender.")));
+
+        verify(initUserBO, never()).adduser(any());
     }
 
     @Test

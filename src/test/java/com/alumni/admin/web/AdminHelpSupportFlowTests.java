@@ -3,6 +3,7 @@ package com.alumni.admin.web;
 import com.alumni.admin.beans.AdminLoginBEAN;
 import com.alumni.admin.beans.HelpandSupportBEAN;
 import com.alumni.admin.bo.HelpandSupportBO;
+import com.alumni.admin.dao.HelpandSupportDAO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -32,6 +34,11 @@ class AdminHelpSupportFlowTests {
 
     @MockitoBean
     private HelpandSupportBO helpAndSupportBO;
+
+    @Test
+    void helpSupportQueueLoadsAsEmptyWhenNoRequestsExist() throws Exception {
+        assertTrue(new HelpandSupportDAO().HelpandSupportDisplay().isEmpty());
+    }
 
     @Test
     void unauthenticatedHelpSupportQueueIsUnauthorized() throws Exception {

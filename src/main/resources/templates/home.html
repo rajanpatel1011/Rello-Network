@@ -4,35 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Alumni Network</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/home.css}">
 </head>
-<body>
-<header class="header">
-    <div class="title">C.G. Patel Institute of Technology</div>
-    <nav class="nav">
+<body class="home-page">
+<header class="site-header">
+    <div class="site-title">C.G. Patel Institute of Technology</div>
+    <nav class="site-nav">
         <a th:href="@{/}">Home</a>
         <a th:href="@{/signup}">Sign up</a>
         <a th:href="@{/login}">Log in</a>
     </nav>
 </header>
-<main class="content">
-    <section>
+<main class="home-content">
+    <section class="home-intro">
         <h1>Alumni Network</h1>
         <p>Stay connected with your classmates and the CGPIT alumni community.</p>
         <div th:if="${session.loginBEAN != null}">
             <p>Signed in as <strong th:text="${session.loginBEAN.userName}">alumnus</strong>.</p>
             <div th:replace="~{fragments/member-nav :: memberNav}"></div>
         </div>
-        <div th:unless="${session.loginBEAN != null}">
+        <div class="home-actions" th:unless="${session.loginBEAN != null}">
             <a th:href="@{/signup}">Create an alumni account</a>
             <span>or</span>
             <a th:href="@{/login}">log in</a>
         </div>
     </section>
-    <div class="photoslide">
+    <div class="home-slideshow">
         <object th:data="@{/photoslide.html}" type="text/html" aria-label="Alumni photo slideshow"></object>
     </div>
 </main>
-<footer class="footer"></footer>
 </body>
 </html>

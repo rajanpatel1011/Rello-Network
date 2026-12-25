@@ -1,15 +1,26 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header th:fragment="adminHeader">
-    <h1>Alumni Network Administration</h1>
-    <p th:if="${adminName != null}" th:text="|Signed in as ${adminName}|">Signed in</p>
-    <form th:action="@{/admin/logout}" method="post">
-        <button type="submit">Log out</button>
-    </form>
+<th:block th:fragment="adminAssets">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <script th:src="@{/js/admin.js}" defer></script>
+</th:block>
+<header class="admin-header" th:fragment="adminHeader">
+    <a class="admin-brand" th:href="@{/admin/dashboard}">
+        <span>Alumni Network</span>
+        <span>Administration</span>
+    </a>
+    <button class="admin-menu-toggle" type="button" aria-controls="admin-navigation"
+            aria-expanded="false" data-admin-menu-toggle>Menu</button>
+    <div class="admin-header-actions">
+        <p class="admin-user" th:if="${adminName != null}" th:text="|Signed in as ${adminName}|">Signed in</p>
+        <form th:action="@{/admin/logout}" method="post">
+            <button class="admin-logout" type="submit">Log out</button>
+        </form>
+    </div>
 </header>
-<aside th:fragment="adminSidebar">
-    <nav aria-label="Administrator navigation">
+<aside class="admin-sidebar" th:fragment="adminSidebar">
+    <nav id="admin-navigation" class="admin-navigation" aria-label="Administrator navigation">
         <a th:href="@{/admin/dashboard}">Dashboard</a>
         <a th:href="@{/admin/user-applications}">User applications</a>
         <a th:href="@{/admin/initial-users}">Initial users</a>

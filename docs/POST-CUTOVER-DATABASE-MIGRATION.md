@@ -11,21 +11,21 @@ This specification records planned schema and data changes deferred from the Ser
 
 The active Servlet/JSP migration kept the existing production MySQL schema unchanged by design. Two local-only compatibility patches fill gaps between the historical SQL dump and what the migrated application requires at runtime:
 
-| Patch file | Columns added | Required by |
+| Patch file | Schema changes | Required by |
 |---|---|---|
-| `database/migrations/001-phase1-email-verification.sql` | `member.verification_code`, `member.verified` | `RegistrationDAO` — email verification flow |
-| `database/migrations/002-phase3-event-visibility.sql` | `events.flag` | `EventDAO` — event visibility controls |
+| `database/migrations/001-phase1-email-verification.sql` | Creates `emailverify` (`very_id`, `token`, `code`); adds `tempuserdata.very_codeId`, `tempuserdata.verify_flag`, and `idx_tempuserdata_very_codeId` | `SignupDAO`, `EmailVerificationDAO`, `EmailVerificationCodeDAO` — email verification flow |
+| `database/migrations/002-phase3-event-visibility.sql` | Adds `event.flag` | `EventDAO` — event visibility controls |
 
 These patches are applied automatically by the local Docker Compose database service on first initialization. They are **not** applied to the production database, which means:
 
-- The production event visibility feature cannot be enabled until the `events.flag` column is added.
-- The registration email verification flow depends on `member.verification_code` and `member.verified` being present in production.
+- The production event visibility feature cannot be enabled until the `event.flag` column is added.
+- The registration email verification flow depends on the `emailverify` table and `tempuserdata.very_codeId` / `tempuserdata.verify_flag` columns being present in production.
 
 ## Production migration tasks
 
-- [ ] Verify that `member.verification_code` and `member.verified` already exist in production, or apply `001-phase1-email-verification.sql` with a live schema migration window.
-- [ ] Apply the `events.flag` addition (from `002-phase3-event-visibility.sql`) to production during a maintenance window; enable the event visibility feature only after this migration completes.
-- [ ] Confirm that `RegistrationDAO` and `EventDAO` queries work against the patched production schema before enabling member self-registration and event visibility in production.
+- [ ] Verify that `emailverify` and `tempuserdata.very_codeId` / `tempuserdata.verify_flag` already exist in production, or apply `001-phase1-email-verification.sql` during a live schema migration window.
+- [ ] Apply the `event.flag` addition (from `002-phase3-event-visibility.sql`) to production during a maintenance window; enable the event visibility feature only after this migration completes.
+- [ ] Confirm that `SignupDAO`, `EmailVerificationDAO`, `EmailVerificationCodeDAO`, and `EventDAO` queries work against the patched production schema before enabling member self-registration and event visibility in production.
 - [ ] After both patches are live, remove the local-only patch notes from README and this document, and close out this specification.
 
 ## Out of scope

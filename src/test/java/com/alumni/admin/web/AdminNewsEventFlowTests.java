@@ -3,6 +3,7 @@ package com.alumni.admin.web;
 import com.alumni.admin.beans.AdminLoginBEAN;
 import com.alumni.admin.beans.EventDisplayBEAN;
 import com.alumni.admin.beans.NewsBEAN;
+import com.alumni.admin.dao.NewsDAO;
 import com.alumni.admin.bo.EventBO;
 import com.alumni.admin.bo.NewsBO;
 import com.alumni.service.EventMediaStorage;
@@ -20,6 +21,7 @@ import java.nio.file.Path;
 import java.util.Date;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -46,6 +48,11 @@ class AdminNewsEventFlowTests {
 
     @MockitoBean
     private EventMediaStorage eventMediaStorage;
+
+    @Test
+    void newsArchiveLoadsAsEmptyWhenNoNewsExists() throws Exception {
+        assertTrue(new NewsDAO().news().isEmpty());
+    }
 
     @Test
     void unauthenticatedNewsAndEventArchivesAreUnauthorized() throws Exception {
