@@ -23,7 +23,7 @@ public class SearchMembersDAO {
 			String whereName = " and m.f_name Like ? ";
 			String base = "select m.m_Id,m.u_Id,m.f_name,m.l_name,m.profile_pic,b.Branch_Name as b_Name,"
 					+ "p.Passout_yr as p_Name from members m,branch b,passout_year p "
-					+ "where m.b_Id=b.b_Id and m.p_Id=p.p_Id";
+					+ "where m.b_Id=b.b_Id and m.p_Id=p.p_Id and m.account_status='ACTIVE'";
 
 			if (optionSelected.equals("1")) {
 				ps1 = con.prepareStatement(
@@ -127,7 +127,7 @@ public class SearchMembersDAO {
 			String sql = "SELECT m.m_Id,m.u_Id,m.f_name,m.l_name,m.profile_pic,"
 					+ "b.Branch_Name,p.Passout_yr FROM members m "
 					+ "JOIN branch b ON m.b_Id=b.b_Id JOIN passout_year p ON m.p_Id=p.p_Id "
-					+ "WHERE m.m_Id<>?";
+					+ "WHERE m.m_Id<>? AND m.account_status='ACTIVE'";
 			List<Object> parameters = new ArrayList<>();
 			parameters.add(loginId);
 			if (branchId != null) {

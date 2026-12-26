@@ -24,6 +24,7 @@ public class AdminLoginBO {
 			adminAccountRepository.findByUsernameIgnoreCase(username.trim())
 					.filter(account -> passwordEncoder.matches(password, account.getPasswordHash()))
 					.ifPresent(account -> {
+						result.setId(account.getId());
 						result.setUserName(account.getUsername());
 						result.setLoggedin(true);
 					});

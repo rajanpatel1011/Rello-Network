@@ -28,14 +28,19 @@ import com.alumni.bo.BranchDrpBO;
 import com.alumni.bo.EmailVerificationBO;
 import com.alumni.bo.EmailVerificationCodeBO;
 import com.alumni.bo.PassoutYrDrpBO;
+import com.alumni.governance.GovernanceException;
+import com.alumni.governance.MemberVerificationService;
 
 @Controller
 public class RegistrationController {
 	private static final Logger logger = LoggerFactory.getLogger(RegistrationController.class);
 	private final EmailVerificationBO emailVerificationBO;
+	private final MemberVerificationService memberVerificationService;
 
-	public RegistrationController(EmailVerificationBO emailVerificationBO) {
+	public RegistrationController(EmailVerificationBO emailVerificationBO,
+			MemberVerificationService memberVerificationService) {
 		this.emailVerificationBO = emailVerificationBO;
+		this.memberVerificationService = memberVerificationService;
 	}
 
 	@GetMapping({"/signup", "/signup.jsp"})
@@ -139,13 +144,34 @@ public class RegistrationController {
 			EmailVerificationCodeBEAN result = new EmailVerificationCodeBO().checkCode(request);
 			boolean verified = result != null && result.getToken() != null;
 			return ResponseEntity.ok(Map.of("verified", verified,
-					"message", verified ? "Your registration request has been submitted."
+					"message", verified
+							? "Email verified. Your application is now pending review by two moderators before you can log in."
 							: "The verification code is not valid."));
 		} catch (SQLException exception) {
 			logger.error("Email verification code could not be checked", exception);
 			return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
 					.body(Map.of("verified", false, "message", "Email verification is temporarily unavailable."));
 		}
+	}
+
+	@GetMapping("/reverify")
+	public String reverifyForm() {
+		return "reverify";
+	}
+
+	@PostMapping("/reverify")
+	public String submitReverification(
+			@RequestParam(required = false) String email,
+			@RequestParam(required = false) String reason,
+			Model model) {
+		try {
+			memberVerificationService.requestReverification(email, reason);
+			model.addAttribute("notice",
+					"If an inactive account or rejected application matches that email, your re-verification request has been recorded.");
+		} catch (GovernanceException exception) {
+			model.addAttribute("error", exception.getMessage());
+		}
+		return "reverify";
 	}
 
 	@PostMapping(value = "/BranchDrpSERVLET", produces = MediaType.TEXT_HTML_VALUE)

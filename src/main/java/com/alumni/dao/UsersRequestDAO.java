@@ -249,7 +249,7 @@ public class UsersRequestDAO {
 
 			con = ConnectionDAO.getConnection();
 			PreparedStatement ps = con.prepareStatement(
-					"INSERT INTO members(u_Id,pwd,f_name,l_name,dob,email_Id,enr_No,gender,b_Id,p_Id) VALUES(?,?,?,?,?,?,?,?,?,?)",
+					"INSERT INTO members(u_Id,pwd,f_name,l_name,dob,email_Id,enr_No,gender,b_Id,p_Id,acc_type,account_status) VALUES(?,?,?,?,?,?,?,?,?,?,0,'ACTIVE')",
 					Statement.RETURN_GENERATED_KEYS);
 			ps.setString(1, bean.getEmail_id());
 			ps.setString(2, bean.getPassword());

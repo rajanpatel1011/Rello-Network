@@ -17,7 +17,7 @@ public class SignupDAO {
 		try {
 			con = ConnectionDAO.getConnection();
 			PreparedStatement ps = con.prepareStatement(
-					"insert into tempuserdata(enr_no,f_name,l_name,gender,dob,email_Id,p_id,b_id,email_verify) values(?,?,?,?,?,?,?,?,?)");
+					"insert into tempuserdata(enr_no,f_name,l_name,gender,dob,email_Id,p_id,b_id,email_verify,application_status) values(?,?,?,?,?,?,?,?,?,?)");
 			ps.setString(1, signupBEAN.getEnrno());
 			ps.setString(2, signupBEAN.getFname());
 			ps.setString(3, signupBEAN.getLname());
@@ -27,6 +27,7 @@ public class SignupDAO {
 			ps.setInt(7, signupBEAN.getPassyrId());
 			ps.setInt(8, signupBEAN.getBranchId());
 			ps.setInt(9, 0);
+			ps.setString(10, "PENDING_EMAIL");
 
 			if (ps.executeUpdate() == 1) {
 				signupBEAN.setSuccess(true);

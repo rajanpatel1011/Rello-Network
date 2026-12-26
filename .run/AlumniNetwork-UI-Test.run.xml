@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="AlumniNetwork (UI Test)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.alumni.AlumniNetworkApplication" />
+    <module name="Alumni-Network" />
+    <option name="PROGRAM_PARAMETERS" value="--spring.profiles.active=ui-test" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

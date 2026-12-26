@@ -232,3 +232,31 @@ CREATE TABLE IF NOT EXISTS helpsuppot (
     email_Id VARCHAR(50),
     msg VARCHAR(500)
 );
+
+CREATE TABLE IF NOT EXISTS moderator (
+    mod_Id INTEGER AUTO_INCREMENT PRIMARY KEY,
+    m_Id INTEGER,
+    b_Id INTEGER,
+    p_Id INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS modrequest (
+    R_Id INTEGER AUTO_INCREMENT PRIMARY KEY,
+    m_id INTEGER,
+    mod_Id1 INTEGER,
+    mod_Id2 INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS init_mod (
+    im_Id INTEGER AUTO_INCREMENT PRIMARY KEY,
+    m_Id INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS repoted_users (
+    Repot_Id INTEGER AUTO_INCREMENT PRIMARY KEY,
+    Repoted_UId INTEGER,
+    Repoter_UId INTEGER,
+    issu_msg VARCHAR(500),
+    wrng_msg VARCHAR(500),
+    ban INTEGER NOT NULL DEFAULT 0
+);

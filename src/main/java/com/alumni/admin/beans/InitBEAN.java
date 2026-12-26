@@ -14,6 +14,15 @@ public class InitBEAN {
 	private String UID;
 	private String pwd;
 	private Boolean Success;
+	private Integer memberId;
+
+	public Integer getMemberId() {
+		return memberId;
+	}
+
+	public void setMemberId(Integer memberId) {
+		this.memberId = memberId;
+	}
 
 	public Boolean getSuccess() {
 		return Success;

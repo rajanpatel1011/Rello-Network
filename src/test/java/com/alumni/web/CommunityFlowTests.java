@@ -4,11 +4,14 @@ import com.alumni.admin.bo.UserAppBO;
 import com.alumni.beans.DocRequestAppBean;
 import com.alumni.beans.LoginBEAN;
 import com.alumni.beans.RepotUserBEAN;
-import com.alumni.beans.sendRequestToBecomeModbeans;
 import com.alumni.bo.DocRequestAppBO;
 import com.alumni.bo.SendRequestTobecomeModBO;
 import com.alumni.bo.StudentBO;
+import com.alumni.governance.AccountStatus;
+import com.alumni.governance.GovernanceException;
+import com.alumni.governance.MemberGovernanceService;
 import com.alumni.service.EmailDeliveryService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -49,6 +52,15 @@ class CommunityFlowTests {
 
     @MockitoBean
     private EmailDeliveryService emailDeliveryService;
+
+    @MockitoBean
+    private MemberGovernanceService memberGovernanceService;
+
+    @BeforeEach
+    void stubActiveMember() {
+        when(memberGovernanceService.findAccountState(anyInt())).thenReturn(java.util.Optional.of(
+                new MemberGovernanceService.AccountState(AccountStatus.ACTIVE, null)));
+    }
 
     @Test
     void anonymousCommunityRequestsRedirectToLogin() throws Exception {
@@ -114,33 +126,24 @@ class CommunityFlowTests {
 
     @Test
     void moderatorRequestDuplicatesRedirectToExistingNotice() throws Exception {
-        sendRequestToBecomeModbeans existing = new sendRequestToBecomeModbeans();
-        existing.setM_id(7);
-        existing.setCheck(1);
-        when(moderatorRequestBO.check(any(sendRequestToBecomeModbeans.class))).thenReturn(existing);
+        org.mockito.Mockito.doThrow(new GovernanceException(
+                        GovernanceException.Kind.CONFLICT, "Already pending"))
+                .when(memberGovernanceService).submitModeratorAppointmentRequest(7);
 
         mockMvc.perform(post("/SendRequestToBecomeMod")
                 .session(session(authenticatedMember(7))))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profileSERVLET?flag=1"));
-
-        verify(moderatorRequestBO, never()).sendRequestToBecomeMod(any());
     }
 
     @Test
     void memberCanSubmitModeratorRequestOnce() throws Exception {
-        sendRequestToBecomeModbeans none = new sendRequestToBecomeModbeans();
-        none.setM_id(7);
-        none.setCheck(0);
-        when(moderatorRequestBO.check(any(sendRequestToBecomeModbeans.class))).thenReturn(none);
-
         mockMvc.perform(post("/moderator-request")
                 .session(session(authenticatedMember(7))))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profileSERVLET?flag=2"));
 
-        verify(moderatorRequestBO).sendRequestToBecomeMod(
-                org.mockito.ArgumentMatchers.argThat(bean -> bean.getM_id() == 7));
+        verify(memberGovernanceService).submitModeratorAppointmentRequest(7);
     }
 
     @Test

@@ -2,6 +2,7 @@
 /target/
 config/database.properties
 /config/admin-bootstrap.properties
+/config/dev-users-bootstrap.properties
 /config/mail.properties
 .env
 .env.*

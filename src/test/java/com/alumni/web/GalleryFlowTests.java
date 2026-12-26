@@ -7,7 +7,10 @@ import com.alumni.bo.DeleteAlbumBO;
 import com.alumni.bo.DeletePicBO;
 import com.alumni.bo.GalleryAlbumUploadBO;
 import com.alumni.bo.PhotoUploadBO;
+import com.alumni.governance.AccountStatus;
+import com.alumni.governance.MemberGovernanceService;
 import com.alumni.service.GalleryMediaStorage;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -50,6 +53,16 @@ class GalleryFlowTests {
 
     @MockitoBean
     private GalleryMediaStorage mediaStorage;
+
+    @MockitoBean
+    private MemberGovernanceService memberGovernanceService;
+
+    @BeforeEach
+    void stubActiveMember() {
+        when(memberGovernanceService.findAccountState(org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(java.util.Optional.of(
+                        new MemberGovernanceService.AccountState(AccountStatus.ACTIVE, null)));
+    }
 
     @Test
     void anonymousGalleryAccessRedirectsToLogin() throws Exception {

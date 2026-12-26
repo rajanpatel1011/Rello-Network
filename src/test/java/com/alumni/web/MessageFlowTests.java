@@ -5,6 +5,9 @@ import com.alumni.beans.MsgBEAN;
 import com.alumni.beans.SearchMembersBEAN;
 import com.alumni.bo.MsgBO;
 import com.alumni.bo.SearchMembersBO;
+import com.alumni.governance.AccountStatus;
+import com.alumni.governance.MemberGovernanceService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,6 +36,16 @@ class MessageFlowTests {
 
     @MockitoBean
     private SearchMembersBO searchMembersBO;
+
+    @MockitoBean
+    private MemberGovernanceService memberGovernanceService;
+
+    @BeforeEach
+    void stubActiveMember() {
+        when(memberGovernanceService.findAccountState(org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(java.util.Optional.of(
+                        new MemberGovernanceService.AccountState(AccountStatus.ACTIVE, null)));
+    }
 
     @Test
     void anonymousMessageAccessRedirectsToLogin() throws Exception {

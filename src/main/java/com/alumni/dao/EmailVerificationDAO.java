@@ -55,7 +55,7 @@ public class EmailVerificationDAO {
 			}
 
 			PreparedStatement ps = con.prepareStatement(
-					"insert into tempuserdata(enr_no,f_name,l_name,gender,dob,email_Id,p_id,b_id,email_verify,very_codeId) values(?,?,?,?,?,?,?,?,?,?)");
+					"insert into tempuserdata(enr_no,f_name,l_name,gender,dob,email_Id,p_id,b_id,email_verify,very_codeId,application_status) values(?,?,?,?,?,?,?,?,?,?,?)");
 			ps.setString(1, emailVerificationBEAN.getEnrno());
 			ps.setString(2, emailVerificationBEAN.getFname());
 			ps.setString(3, emailVerificationBEAN.getLname());
@@ -66,6 +66,7 @@ public class EmailVerificationDAO {
 			ps.setInt(8, emailVerificationBEAN.getBranchId());
 			ps.setInt(9, 0);
 			ps.setInt(10, id);
+			ps.setString(11, "PENDING_EMAIL");
 			int p = ps.executeUpdate();
 
 			if (p == 1 && p1 == 1) {

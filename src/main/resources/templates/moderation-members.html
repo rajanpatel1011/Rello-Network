@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage members | Alumni Network</title>
+    <link rel="stylesheet" th:href="@{/css/member.css}">
+</head>
+<body class="member-page moderation-page">
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h2>Manage active members</h2>
+    <p th:if="${notice != null}" th:text="${notice}" role="status"></p>
+    <p th:if="${members.isEmpty()}">No active members available for governance actions.</p>
+    <table th:if="${!members.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Branch</th>
+            <th>Pass-out year</th>
+            <th>Remove member (soft-delete)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="member : ${members}">
+            <td th:text="|${member.firstName} ${member.lastName}|">Name</td>
+            <td th:text="${member.emailId}">Email</td>
+            <td th:text="${member.branchName}">Branch</td>
+            <td th:text="${member.passoutYear}">Year</td>
+            <td>
+                <form th:action="@{/moderation/members/{id}/remove(id=${member.memberId})}" method="post">
+                    <input type="text" name="reason" maxlength="500" placeholder="Required reason" required>
+                    <button type="submit">Remove member</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

@@ -5,10 +5,16 @@ import com.alumni.admin.bo.UserAppBO;
 import com.alumni.beans.LoginBEAN;
 import com.alumni.beans.ModeratorRequestBean;
 import com.alumni.beans.ReportedUserBEAN;
-import com.alumni.beans.UserRequestBean;
 import com.alumni.bo.ModerratorRequestBO;
 import com.alumni.bo.ReportedUserBO;
 import com.alumni.bo.UserRequestBO;
+import com.alumni.governance.AccountStatus;
+import com.alumni.governance.MemberGovernanceService;
+import com.alumni.governance.MemberVerificationService;
+import com.alumni.governance.ModeratorRoleStatus;
+import com.alumni.governance.PendingApplication;
+import com.alumni.governance.ReviewDecision;
+import com.alumni.governance.VerificationOutcome;
 import com.alumni.service.EmailDeliveryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,18 +51,34 @@ class ModerationFlowTests {
     private ReportedUserBO reportedUserBO;
 
     @MockitoBean
+    private MemberVerificationService memberVerificationService;
+
+    @MockitoBean
+    private MemberGovernanceService memberGovernanceService;
+
+    @MockitoBean
     private EmailDeliveryService emailDeliveryService;
+
+    @org.junit.jupiter.api.BeforeEach
+    void stubActiveModerator() {
+        when(memberGovernanceService.findAccountState(7)).thenReturn(java.util.Optional.of(
+                new MemberGovernanceService.AccountState(AccountStatus.ACTIVE, ModeratorRoleStatus.ACTIVE)));
+        when(memberGovernanceService.findAccountState(8)).thenReturn(java.util.Optional.of(
+                new MemberGovernanceService.AccountState(AccountStatus.ACTIVE, null)));
+        when(memberGovernanceService.isActiveModerator(7)).thenReturn(true);
+        when(memberGovernanceService.isActiveModerator(8)).thenReturn(false);
+    }
 
     @Test
     void memberCannotAccessModeratorDocumentQueue() throws Exception {
         mockMvc.perform(get("/moderation/document-requests")
-                .session(session(member(7, 0))))
+                .session(session(member(8, 0))))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void unauthenticatedUsersAndMembersCannotUseAnyPrivilegedQueueOrMutation() throws Exception {
-        MockHttpSession memberSession = session(member(7, 0));
+        MockHttpSession memberSession = session(member(8, 0));
         mockMvc.perform(get("/moderation/document-requests"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/moderation/document-requests/12/delete"))
@@ -106,7 +128,8 @@ class ModerationFlowTests {
                         .session(memberSession).param("warning", "Not authorized"))
                 .andExpect(status().isForbidden());
 
-        verifyNoInteractions(documentRequestBO, userRequestBO, moderatorRequestBO, reportedUserBO);
+        verifyNoInteractions(documentRequestBO, userRequestBO, moderatorRequestBO, reportedUserBO,
+                memberVerificationService);
     }
 
     @Test
@@ -183,12 +206,13 @@ class ModerationFlowTests {
 
     @Test
     void moderatorCanViewAndDecideUserRequests() throws Exception {
-        UserRequestBean request = new UserRequestBean();
-        request.setTempUID(15);
-        request.setF_name("Ravi");
-        request.setL_name("Shah");
-        when(userRequestBO.users(7, 3, 2024)).thenReturn(List.of(request));
-        when(userRequestBO.usersInfo(15)).thenReturn(request);
+        PendingApplication request = new PendingApplication(
+                15, "ENR15", "Ravi", "Shah", "m", null, "ravi@example.com",
+                3, "IT", 2024, "2024", AccountStatus.PENDING_MODERATOR_REVIEW, 0, 0, List.of());
+        when(memberVerificationService.listPendingApplicationsForModerator(7)).thenReturn(List.of(request));
+        when(memberVerificationService.castModeratorDecision(15, 7, ReviewDecision.REJECT, null))
+                .thenReturn(new VerificationOutcome(15, AccountStatus.PENDING_MODERATOR_REVIEW,
+                        0, 1, null, "ravi@example.com", null));
 
         mockMvc.perform(get("/moderation/user-requests")
                 .session(session(member(7, 1))))
@@ -200,33 +224,38 @@ class ModerationFlowTests {
                 .session(session(member(7, 1)))
                 .param("decision", "reject"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/moderation/user-requests"));
-        verify(userRequestBO).RejectedUsers(request);
-        verify(userRequestBO).DelUsers(request);
+                .andExpect(redirectedUrl("/moderation/user-requests?notice=recorded"));
+        verify(memberVerificationService).castModeratorDecision(15, 7, ReviewDecision.REJECT, null);
     }
 
     @Test
-    void moderatorCanAcceptUserRequestAndSendsApprovalEmail() throws Exception {
-        UserRequestBean request = new UserRequestBean();
-        request.setTempUID(15);
-        request.setEmail_id("ravi@example.com");
-        when(userRequestBO.usersInfo(15)).thenReturn(request);
-        when(userRequestBO.RandomPassword(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyInt(),
-                org.mockito.ArgumentMatchers.any())).thenAnswer(inv -> {
-            UserRequestBean b = inv.getArgument(2);
-            b.setPassword("PASS1");
-            return b;
-        });
+    void moderatorCanAcceptUserRequestAndSendsApprovalEmailWhenQuorumReached() throws Exception {
+        when(memberVerificationService.castModeratorDecision(15, 7, ReviewDecision.APPROVE, null))
+                .thenReturn(new VerificationOutcome(15, AccountStatus.ACTIVE,
+                        2, 0, 99, "ravi@example.com", "PASS1"));
 
         mockMvc.perform(post("/moderation/user-requests/15")
                 .session(session(member(7, 1)))
                 .param("decision", "accept"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/moderation/user-requests"));
+                .andExpect(redirectedUrl("/moderation/user-requests?notice=activated"));
 
         verify(emailDeliveryService).sendUserRequestApproval("ravi@example.com", "ravi@example.com", "PASS1");
-        verify(userRequestBO).AcceptedUsers(request);
-        verify(userRequestBO).DelUsers(request);
+    }
+
+    @Test
+    void firstModeratorApprovalDoesNotSendEmailOrActivate() throws Exception {
+        when(memberVerificationService.castModeratorDecision(15, 7, ReviewDecision.APPROVE, null))
+                .thenReturn(new VerificationOutcome(15, AccountStatus.PENDING_MODERATOR_REVIEW,
+                        1, 0, null, "ravi@example.com", null));
+
+        mockMvc.perform(post("/moderation/user-requests/15")
+                .session(session(member(7, 1)))
+                .param("decision", "accept"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/moderation/user-requests?notice=recorded"));
+
+        verifyNoInteractions(emailDeliveryService);
     }
 
     @Test

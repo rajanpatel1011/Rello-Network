@@ -446,3 +446,364 @@ body.member-page {
         grid-column: 1;
     }
 }
+
+/* Shared cards & form layout for Forum, Messages, Document Request, and Gallery */
+.forum-page main > section,
+.messages-page main > section,
+.document-request-page main > form,
+.gallery-page main > section,
+.gallery-album-page main > section {
+    margin: 1.25rem 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--member-border);
+    border-radius: 12px;
+    background: var(--member-surface);
+    box-shadow: 0 5px 18px rgba(48, 34, 25, .04);
+}
+
+.forum-page main > section > h3,
+.messages-page main > section > h3,
+.gallery-page main > section > h3,
+.gallery-album-page main > section > h3 {
+    margin: 0 0 1rem;
+    color: #49362d;
+    font-size: 1.2rem;
+}
+
+.forum-page main section > form,
+.messages-page main section > form,
+.document-request-page main > form,
+.gallery-page main section > form,
+.gallery-album-page main section > form {
+    display: grid;
+    gap: .65rem;
+}
+
+.forum-page label,
+.messages-page label,
+.document-request-page label,
+.gallery-page label,
+.gallery-album-page label {
+    color: #514740;
+    font-size: .92rem;
+    font-weight: 700;
+}
+
+.forum-page button[type="submit"],
+.messages-page button[type="submit"],
+.document-request-page button[type="submit"],
+.gallery-page button[type="submit"],
+.gallery-album-page button[type="submit"] {
+    justify-self: start;
+}
+
+.member-page input[type="file"] {
+    width: 100%;
+    padding: .5rem .6rem;
+    border: 1px dashed #cec5be;
+    border-radius: 7px;
+    background: #fcfaf8;
+    font: inherit;
+}
+
+/* Forum */
+.forum-page main > section[aria-labelledby="forum-posts-heading"] > article {
+    margin: 1rem 0;
+    padding: 1.25rem;
+    border: 1px solid var(--member-border);
+    border-radius: 10px;
+    background: #fcfaf8;
+}
+
+.forum-page article > header h4 {
+    margin: 0 0 .25rem;
+    color: var(--member-ink);
+    font-size: 1.15rem;
+}
+
+.forum-page article > header p {
+    margin: 0 0 .75rem;
+    color: var(--member-muted);
+    font-size: .9rem;
+}
+
+.forum-page article > header a,
+.messages-page table a,
+.gallery-album-page main > a {
+    color: var(--member-orange-dark);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.forum-page article > header a:hover,
+.messages-page table a:hover,
+.gallery-album-page main > a:hover {
+    text-decoration: underline;
+}
+
+.forum-page article > form {
+    display: inline-block;
+    margin: .25rem .45rem .5rem 0;
+}
+
+.forum-page article > section[aria-label="Comments"] {
+    margin-top: 1rem;
+    padding-top: .9rem;
+    border-top: 1px solid var(--member-border);
+}
+
+.forum-page article > section[aria-label="Comments"] > p {
+    margin: 0 0 .6rem;
+    color: var(--member-muted);
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.forum-page article > section[aria-label="Comments"] > div {
+    margin: .5rem 0;
+    padding: .7rem .9rem;
+    border: 1px solid var(--member-border);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.forum-page article > section[aria-label="Comments"] > div > p {
+    margin: 0 0 .45rem;
+}
+
+.forum-page article > section[aria-label="Comments"] > div > form {
+    display: inline-block;
+    margin-right: .45rem;
+}
+
+/* Messages */
+.messages-page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .95rem;
+}
+
+.messages-page th,
+.messages-page td {
+    padding: .75rem .85rem;
+    border-bottom: 1px solid var(--member-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.messages-page th {
+    color: #514740;
+    background: #fcfaf8;
+    font-size: .85rem;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.messages-page tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Document request */
+.document-request-page main > form {
+    max-width: 680px;
+}
+
+/* Gallery & album */
+.gallery-page main > section[aria-labelledby="new-album-heading"] > form,
+.gallery-album-page main > section[aria-labelledby="upload-photo-heading"] > form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem 1rem;
+}
+
+.gallery-page main > section[aria-labelledby="albums-heading"],
+.gallery-album-page main > section[aria-labelledby="photos-heading"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.gallery-page main > section[aria-labelledby="albums-heading"] > h3,
+.gallery-page main > section[aria-labelledby="albums-heading"] > p,
+.gallery-album-page main > section[aria-labelledby="photos-heading"] > h3,
+.gallery-album-page main > section[aria-labelledby="photos-heading"] > p {
+    grid-column: 1 / -1;
+}
+
+.gallery-page main > section article,
+.gallery-album-page main > section article {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    min-width: 0;
+    padding: .85rem;
+    border: 1px solid var(--member-border);
+    border-radius: 10px;
+    background: #fcfaf8;
+}
+
+.gallery-page main > section article a,
+.gallery-album-page main > section article a {
+    color: var(--member-orange-dark);
+    text-decoration: none;
+}
+
+.gallery-page main > section article img,
+.gallery-album-page main > section article img {
+    width: 100%;
+    height: 11rem;
+    border-radius: 7px;
+    object-fit: cover;
+    display: block;
+}
+
+.gallery-page main > section article h4,
+.gallery-album-page main > section article h4 {
+    margin: .35rem 0 0;
+    color: var(--member-ink);
+    font-size: 1.05rem;
+}
+
+.gallery-page main > section article p,
+.gallery-album-page main > section article p {
+    margin: 0;
+    color: var(--member-muted);
+    font-size: .9rem;
+}
+
+.gallery-album-page main > a {
+    display: inline-block;
+    margin-bottom: .5rem;
+}
+
+@media (max-width: 700px) {
+    .gallery-page main > section[aria-labelledby="new-album-heading"] > form,
+    .gallery-album-page main > section[aria-labelledby="upload-photo-heading"] > form {
+        grid-template-columns: 1fr;
+    }
+
+    .messages-page table {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
+/* Moderation queue pages */
+.moderation-page main > p {
+    color: var(--member-muted);
+}
+
+.moderation-page main > p:not([role="status"]):not([role="alert"]) {
+    padding: .85rem 1.1rem;
+    border: 1px solid var(--member-border);
+    border-radius: 10px;
+    background: var(--member-surface);
+}
+
+.moderation-page main > table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border: 1px solid var(--member-border);
+    border-radius: 12px;
+    background: var(--member-surface);
+    box-shadow: 0 5px 18px rgba(48, 34, 25, .04);
+    font-size: .94rem;
+}
+
+.moderation-page th,
+.moderation-page td {
+    padding: .8rem .9rem;
+    border-bottom: 1px solid var(--member-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.moderation-page th {
+    color: #514740;
+    background: #fcfaf8;
+    font-size: .82rem;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.moderation-page tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.moderation-page tbody tr:hover td {
+    background: #fffaf6;
+}
+
+.moderation-page td form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+    margin-bottom: .35rem;
+}
+
+.moderation-page td form:last-child {
+    margin-bottom: 0;
+}
+
+.moderation-page td input[type="text"] {
+    min-width: 10rem;
+    flex: 1 1 10rem;
+    min-height: 2.35rem;
+    padding: .4rem .6rem;
+    font-size: .9rem;
+}
+
+.moderation-page td button {
+    min-height: 2.35rem;
+    padding: .4rem .75rem;
+    font-size: .88rem;
+}
+
+.moderation-page main > article {
+    margin: 1rem 0;
+    padding: clamp(1rem, 3vw, 1.4rem);
+    border: 1px solid var(--member-border);
+    border-radius: 12px;
+    background: var(--member-surface);
+    box-shadow: 0 5px 18px rgba(48, 34, 25, .04);
+}
+
+.moderation-page main > article h2 {
+    margin: 0 0 .65rem;
+    color: #49362d;
+    font-size: 1.2rem;
+}
+
+.moderation-page main > article ul {
+    margin: 0 0 1rem;
+    padding-left: 1.25rem;
+    color: var(--member-ink);
+}
+
+.moderation-page main > article li {
+    margin-bottom: .35rem;
+}
+
+.moderation-page main > article form {
+    display: grid;
+    gap: .5rem;
+}
+
+.moderation-page main > article label {
+    color: #514740;
+    font-size: .92rem;
+    font-weight: 700;
+}
+
+.moderation-page main > article button[type="submit"] {
+    justify-self: start;
+}
+
+@media (max-width: 700px) {
+    .moderation-page main > table {
+        display: block;
+        overflow-x: auto;
+    }
+}

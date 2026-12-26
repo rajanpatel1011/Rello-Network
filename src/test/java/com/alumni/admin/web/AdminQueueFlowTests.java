@@ -15,6 +15,7 @@ import com.alumni.admin.dao.UserAppDAO;
 import com.alumni.beans.BranchDrpBEAN;
 import com.alumni.beans.PassoutYrDrpBEAN;
 import com.alumni.dao.ConnectionDAO;
+import com.alumni.governance.MemberGovernanceService;
 import com.alumni.service.EmailDeliveryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +63,9 @@ class AdminQueueFlowTests {
 
     @MockitoBean
     private EmailDeliveryService emailDeliveryService;
+
+    @MockitoBean
+    private MemberGovernanceService memberGovernanceService;
 
     @Test
     void applicationQueueLoadsAsEmptyWhenNoApplicationsExist() throws Exception {
@@ -335,12 +339,13 @@ class AdminQueueFlowTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/initial-moderators?notice=promoted"));
 
-        verify(initModBO).BecomeInitMod(
-                org.mockito.ArgumentMatchers.argThat(member -> member.getM_Id() == 9));
+        verify(memberGovernanceService).appointModerator(
+                9, 1L, "Initial moderator appointment by administrator");
     }
 
     private AdminLoginBEAN admin() {
         AdminLoginBEAN admin = new AdminLoginBEAN();
+        admin.setId(1L);
         admin.setUserName("admin");
         admin.setLoggedin(true);
         return admin;

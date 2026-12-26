@@ -1,10 +1,15 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Document requests</title></head>
-<body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document requests | Alumni Network</title>
+    <link rel="stylesheet" th:href="@{/css/member.css}">
+</head>
+<body class="member-page moderation-page">
 <header th:replace="~{fragments/member-layout :: memberHeader}"></header>
 <main>
-    <h1>Document requests</h1>
+    <h2>Document requests</h2>
     <p th:if="${documentRequests.isEmpty()}">No document requests.</p>
     <table th:if="${!documentRequests.isEmpty()}">
         <thead><tr><th>Name</th><th>Enrollment</th><th>Subject</th><th>Message</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>

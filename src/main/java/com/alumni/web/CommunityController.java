@@ -4,10 +4,11 @@ import com.alumni.admin.bo.UserAppBO;
 import com.alumni.beans.DocRequestAppBean;
 import com.alumni.beans.LoginBEAN;
 import com.alumni.beans.RepotUserBEAN;
-import com.alumni.beans.sendRequestToBecomeModbeans;
 import com.alumni.bo.DocRequestAppBO;
 import com.alumni.bo.SendRequestTobecomeModBO;
 import com.alumni.bo.StudentBO;
+import com.alumni.governance.GovernanceException;
+import com.alumni.governance.MemberGovernanceService;
 import com.alumni.service.EmailDeliveryService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
@@ -32,17 +33,20 @@ public class CommunityController {
     private final StudentBO studentBO;
     private final UserAppBO userAppBO;
     private final EmailDeliveryService emailDeliveryService;
+    private final MemberGovernanceService memberGovernanceService;
 
     public CommunityController(DocRequestAppBO docRequestBO,
                                SendRequestTobecomeModBO moderatorRequestBO,
                                StudentBO studentBO,
                                UserAppBO userAppBO,
-                               EmailDeliveryService emailDeliveryService) {
+                               EmailDeliveryService emailDeliveryService,
+                               MemberGovernanceService memberGovernanceService) {
         this.docRequestBO = docRequestBO;
         this.moderatorRequestBO = moderatorRequestBO;
         this.studentBO = studentBO;
         this.userAppBO = userAppBO;
         this.emailDeliveryService = emailDeliveryService;
+        this.memberGovernanceService = memberGovernanceService;
     }
 
     @GetMapping({"/document-request", "/DocApp.jsp"})
@@ -106,20 +110,17 @@ public class CommunityController {
             return "redirect:/login?validation=2";
         }
         setNoCache(response);
-        sendRequestToBecomeModbeans bean = new sendRequestToBecomeModbeans();
-        bean.setM_id(user.getM_id());
         try {
-            bean = moderatorRequestBO.check(bean);
-            if (bean.getCheck() > 0) {
+            memberGovernanceService.submitModeratorAppointmentRequest(user.getM_id());
+            return "redirect:/profileSERVLET?flag=2";
+        } catch (GovernanceException exception) {
+            if (exception.kind() == GovernanceException.Kind.CONFLICT) {
                 return "redirect:/profileSERVLET?flag=1";
             }
-            moderatorRequestBO.sendRequestToBecomeMod(bean);
-        } catch (SQLException exception) {
-            logger.error("Moderator request could not be sent by member {}", user.getM_id(), exception);
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "The moderator request could not be sent.", exception);
+            HttpStatus status = exception.kind() == GovernanceException.Kind.FORBIDDEN
+                    ? HttpStatus.FORBIDDEN : HttpStatus.BAD_REQUEST;
+            throw new ResponseStatusException(status, exception.getMessage(), exception);
         }
-        return "redirect:/profileSERVLET?flag=2";
     }
 
     @PostMapping({"/members/report", "/ReportstudentSERVLET"})

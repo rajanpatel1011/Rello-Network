@@ -11,6 +11,13 @@ import com.alumni.admin.bo.BranchBO;
 import com.alumni.admin.bo.PassoutYearBO;
 import com.alumni.beans.BranchDrpBEAN;
 import com.alumni.beans.PassoutYrDrpBEAN;
+import com.alumni.governance.AccountStatus;
+import com.alumni.governance.GovernanceException;
+import com.alumni.governance.MemberGovernanceService;
+import com.alumni.governance.MemberVerificationService;
+import com.alumni.governance.PendingApplication;
+import com.alumni.governance.ReviewDecision;
+import com.alumni.governance.VerificationOutcome;
 import com.alumni.service.EmailDeliveryService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
@@ -44,19 +51,25 @@ public class AdminQueueController {
     private final BranchBO branchBO;
     private final PassoutYearBO passoutYearBO;
     private final EmailDeliveryService emailDeliveryService;
+    private final MemberVerificationService memberVerificationService;
+    private final MemberGovernanceService memberGovernanceService;
 
     public AdminQueueController(UserAppBO userAppBO,
                                 InitUserBO initUserBO,
                                 InitModBO initModBO,
                                 BranchBO branchBO,
                                 PassoutYearBO passoutYearBO,
-                                EmailDeliveryService emailDeliveryService) {
+                                EmailDeliveryService emailDeliveryService,
+                                MemberVerificationService memberVerificationService,
+                                MemberGovernanceService memberGovernanceService) {
         this.userAppBO = userAppBO;
         this.initUserBO = initUserBO;
         this.initModBO = initModBO;
         this.branchBO = branchBO;
         this.passoutYearBO = passoutYearBO;
         this.emailDeliveryService = emailDeliveryService;
+        this.memberVerificationService = memberVerificationService;
+        this.memberGovernanceService = memberGovernanceService;
     }
 
     @GetMapping({"/admin/user-applications", "/UserAppDiaplySERVLET"})
@@ -234,6 +247,10 @@ public class AdminQueueController {
                 return renderInitialUserFormError(model, response,
                         "The user could not be created. Check the submitted values and try again.");
             }
+            if (result.getMemberId() != null) {
+                memberVerificationService.recordInitialUserCreation(
+                        admin.getId(), result.getMemberId(), "Initial user provisioned by administrator");
+            }
         } catch (SQLException exception) {
             logger.error("Initial user could not be created", exception);
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
@@ -287,6 +304,7 @@ public class AdminQueueController {
             @PathVariable(name = "memberId", required = false) Integer pathMemberId,
             @RequestParam(name = "memberId", required = false) Integer memberId,
             @RequestParam(name = "flag", required = false) Integer legacyMemberId,
+            @RequestParam(name = "reason", required = false) String reason,
             HttpServletResponse response) {
         requireAdmin(admin);
         setNoCache(response);
@@ -296,16 +314,227 @@ public class AdminQueueController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Member ID is required.");
         }
-        InitModBEAN candidate = new InitModBEAN();
-        candidate.setM_Id(id);
+        String auditReason = reason == null || reason.isBlank()
+                ? "Initial moderator appointment by administrator"
+                : reason.trim();
         try {
-            initModBO.BecomeInitMod(candidate);
-        } catch (SQLException exception) {
-            logger.error("Member {} could not be promoted to moderator", id, exception);
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Moderator promotion could not be completed.", exception);
+            memberGovernanceService.appointModerator(id, admin.getId(), auditReason);
+            memberGovernanceService.clearInitialModeratorQueueEntry(id);
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
         }
         return "redirect:/admin/initial-moderators?notice=promoted";
+    }
+
+    @PostMapping("/admin/initial-moderators/{memberId}/delete")
+    public String deleteInitialModeratorCandidate(
+            @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
+            @PathVariable int memberId,
+            @RequestParam(name = "reason", required = false) String reason,
+            HttpServletResponse response) {
+        requireAdmin(admin);
+        setNoCache(response);
+        if (memberId <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Member ID is required.");
+        }
+        try {
+            memberGovernanceService.removeFromInitialModeratorQueue(memberId, admin.getId(), reason);
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
+        }
+        return "redirect:/admin/initial-moderators?notice=deleted";
+    }
+
+    @PostMapping("/admin/governance/appointments/{requestId}/delete")
+    public String deleteAppointmentRequest(
+            @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
+            @PathVariable long requestId,
+            @RequestParam(name = "reason", required = false) String reason,
+            HttpServletResponse response) {
+        requireAdmin(admin);
+        setNoCache(response);
+        try {
+            memberGovernanceService.deleteAppointmentRequest(requestId, admin.getId(), reason);
+            return "redirect:/admin/governance?notice=updated";
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
+        }
+    }
+
+    @PostMapping("/admin/member-verifications/{applicationId}/delete")
+    public String deleteMemberVerification(
+            @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
+            @PathVariable int applicationId,
+            @RequestParam(name = "reason", required = false) String reason,
+            HttpServletResponse response) {
+        requireAdmin(admin);
+        setNoCache(response);
+        if (applicationId <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Application ID is required.");
+        }
+        try {
+            memberVerificationService.deleteApplicationByAdmin(applicationId, admin.getId(), reason);
+            return "redirect:/admin/member-verifications?notice=deleted";
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
+        }
+    }
+
+    @GetMapping("/admin/governance")
+    public String governanceOverview(
+            @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
+            @RequestParam(name = "notice", required = false) String notice,
+            Model model,
+            HttpServletResponse response) {
+        requireAdmin(admin);
+        setNoCache(response);
+        model.addAttribute("appointments", memberGovernanceService.listAppointmentRequests());
+        model.addAttribute("members", memberGovernanceService.listMembersForAdmin());
+        model.addAttribute("auditEvents", memberGovernanceService.listAuditEvents(50));
+        if ("updated".equals(notice)) {
+            model.addAttribute("notice", "Governance change recorded and audited.");
+        }
+        return "admin-governance";
+    }
+
+    @PostMapping("/admin/governance/appointments/{requestId}")
+    public String decideAppointment(
+            @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
+            @PathVariable long requestId,
+            @RequestParam(required = false) String decision,
+            @RequestParam(required = false) String reason,
+            HttpServletResponse response) {
+        requireAdmin(admin);
+        setNoCache(response);
+        boolean approve;
+        if ("approve".equalsIgnoreCase(decision)) {
+            approve = true;
+        } else if ("reject".equalsIgnoreCase(decision)) {
+            approve = false;
+        } else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Decision must be approve or reject.");
+        }
+        try {
+            memberGovernanceService.decideModeratorAppointment(requestId, admin.getId(), approve, reason);
+            return "redirect:/admin/governance?notice=updated";
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
+        }
+    }
+
+    @PostMapping("/admin/governance/members/{memberId}/moderator")
+    public String updateModeratorRole(
+            @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
+            @PathVariable int memberId,
+            @RequestParam(required = false) String action,
+            @RequestParam(required = false) String reason,
+            HttpServletResponse response) {
+        requireAdmin(admin);
+        setNoCache(response);
+        try {
+            if ("appoint".equalsIgnoreCase(action)) {
+                memberGovernanceService.appointModerator(memberId, admin.getId(), reason);
+            } else if ("revoke".equalsIgnoreCase(action)) {
+                memberGovernanceService.revokeModerator(memberId, admin.getId(), reason);
+            } else {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Action must be appoint or revoke.");
+            }
+            return "redirect:/admin/governance?notice=updated";
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
+        }
+    }
+
+    @PostMapping("/admin/governance/members/{memberId}/status")
+    public String updateMemberStatus(
+            @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
+            @PathVariable int memberId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String reason,
+            HttpServletResponse response) {
+        requireAdmin(admin);
+        setNoCache(response);
+        AccountStatus target;
+        try {
+            target = AccountStatus.valueOf(status == null ? "" : status.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid account status.", exception);
+        }
+        try {
+            memberGovernanceService.changeAccountStatusByAdmin(memberId, admin.getId(), target, reason);
+            return "redirect:/admin/governance?notice=updated";
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
+        }
+    }
+
+    @GetMapping("/admin/member-verifications")
+    public String memberVerifications(
+            @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
+            @RequestParam(name = "notice", required = false) String notice,
+            Model model,
+            HttpServletResponse response) {
+        requireAdmin(admin);
+        setNoCache(response);
+        List<PendingApplication> applications = memberVerificationService.listApplicationsForAdmin();
+        model.addAttribute("applications", applications == null ? List.of() : applications);
+        if ("approved".equals(notice)) {
+            model.addAttribute("notice", "Override recorded: member account activated.");
+        } else if ("rejected".equals(notice)) {
+            model.addAttribute("notice", "Override recorded: application marked inactive.");
+        } else if ("deleted".equals(notice)) {
+            model.addAttribute("notice", "User verification request deleted.");
+        }
+        return "admin-member-verifications";
+    }
+
+    @PostMapping("/admin/member-verifications/{applicationId}/override")
+    public String overrideMemberVerification(
+            @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
+            @PathVariable int applicationId,
+            @RequestParam(required = false) String decision,
+            @RequestParam(required = false) String reason,
+            HttpServletResponse response) {
+        requireAdmin(admin);
+        setNoCache(response);
+        if (applicationId <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Application ID is required.");
+        }
+        ReviewDecision parsedDecision;
+        try {
+            parsedDecision = ReviewDecision.parse(decision);
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Override decision is invalid.", exception);
+        }
+        VerificationOutcome outcome;
+        try {
+            outcome = memberVerificationService.adminOverride(
+                    applicationId, admin.getId(), parsedDecision, reason);
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
+        }
+        if (outcome.activated() && outcome.emailId() != null && outcome.generatedPassword() != null) {
+            try {
+                emailDeliveryService.sendUserRequestApproval(
+                        outcome.emailId(), outcome.emailId(), outcome.generatedPassword());
+            } catch (MailException exception) {
+                logger.error("Override approval email could not be sent for application {}",
+                        applicationId, exception);
+            }
+            return "redirect:/admin/member-verifications?notice=approved";
+        }
+        return "redirect:/admin/member-verifications?notice=rejected";
+    }
+
+    private ResponseStatusException toHttpException(GovernanceException exception) {
+        HttpStatus status = switch (exception.kind()) {
+            case BAD_REQUEST -> HttpStatus.BAD_REQUEST;
+            case FORBIDDEN -> HttpStatus.FORBIDDEN;
+            case NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case CONFLICT -> HttpStatus.CONFLICT;
+        };
+        return new ResponseStatusException(status, exception.getMessage(), exception);
     }
 
     private void requireAdmin(AdminLoginBEAN admin) {

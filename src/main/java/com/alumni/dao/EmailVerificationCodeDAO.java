@@ -32,10 +32,11 @@ public class EmailVerificationCodeDAO {
 	private void verifiedCode(EmailVerificationCodeBEAN emailVerificationCodeBEAN) throws SQLException {
 		try (Connection con = ConnectionDAO.getConnection();
 				PreparedStatement ps = con.prepareStatement(
-						"UPDATE tempuserdata set email_verify=?,verify_flag=? where very_codeId = ?")) {
+						"UPDATE tempuserdata set email_verify=?,verify_flag=?,application_status=? where very_codeId = ?")) {
 			ps.setInt(1, 1);
 			ps.setInt(2, 1);
-			ps.setInt(3, emailVerificationCodeBEAN.getId());
+			ps.setString(3, "PENDING_MODERATOR_REVIEW");
+			ps.setInt(4, emailVerificationCodeBEAN.getId());
 			ps.executeUpdate();
 		}
 	}

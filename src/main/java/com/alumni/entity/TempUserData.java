@@ -55,6 +55,9 @@ public class TempUserData {
 	@Column(name = "verify_flag", nullable = false)
 	private Integer verifyFlag = 0;
 
+	@Column(name = "application_status", nullable = false, length = 32)
+	private String applicationStatus = "PENDING_EMAIL";
+
 	public Integer getId() {
 		return id;
 	}
@@ -149,5 +152,13 @@ public class TempUserData {
 
 	public void setVerifyFlag(Integer verifyFlag) {
 		this.verifyFlag = verifyFlag;
+	}
+
+	public String getApplicationStatus() {
+		return applicationStatus;
+	}
+
+	public void setApplicationStatus(String applicationStatus) {
+		this.applicationStatus = applicationStatus;
 	}
 }

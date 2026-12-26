@@ -1,10 +1,15 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>Reported users</title></head>
-<body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reported users | Alumni Network</title>
+    <link rel="stylesheet" th:href="@{/css/member.css}">
+</head>
+<body class="member-page moderation-page">
 <header th:replace="~{fragments/member-layout :: memberHeader}"></header>
 <main>
-    <h1>Reported users</h1>
+    <h2>Reported users</h2>
     <p th:if="${reportedUsers.isEmpty()}">No reported users.</p>
     <article th:each="reported : ${reportedUsers}">
         <h2 th:text="|${reported.reported_fname} ${reported.reported_lname}|">Member</h2>

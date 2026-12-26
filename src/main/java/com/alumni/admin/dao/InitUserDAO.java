@@ -19,7 +19,7 @@ public class InitUserDAO {
 		try {
 			con = ConnectionDAO.getConnection();
 			PreparedStatement ps = con.prepareStatement(
-					"insert into members(u_Id,pwd,f_name,l_name,dob,email_Id,enr_No,gender,b_Id,p_Id) values(?,?,?,?,?,?,?,?,?,?);",
+					"insert into members(u_Id,pwd,f_name,l_name,dob,email_Id,enr_No,gender,b_Id,p_Id,acc_type,account_status) values(?,?,?,?,?,?,?,?,?,?,0,'ACTIVE');",
 					Statement.RETURN_GENERATED_KEYS);
 			ps.setString(1, bean.getUID());
 			ps.setString(2, bean.getPwd());
@@ -37,6 +37,7 @@ public class InitUserDAO {
 				ResultSet rs = ps.getGeneratedKeys();
 				rs.next();
 				id = rs.getInt(1);
+				bean.setMemberId(id);
 
 				PreparedStatement ps1 = con.prepareStatement("insert into init_users(m_Id) values(?)");
 				ps1.setInt(1, id);

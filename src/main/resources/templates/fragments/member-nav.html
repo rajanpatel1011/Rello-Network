@@ -17,6 +17,8 @@
        th:href="@{/moderation/moderator-requests}">Moderator votes</a>
     <a th:if="${session.loginBEAN != null and session.loginBEAN.role == 1}"
        th:href="@{/moderation/reported-users}">Reported users</a>
+    <a th:if="${session.loginBEAN != null and session.loginBEAN.role == 1}"
+       th:href="@{/moderation/members}">Manage members</a>
     <form th:action="@{/logout}" method="post">
         <button type="submit">Log out</button>
     </form>

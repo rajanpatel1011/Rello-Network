@@ -5,10 +5,16 @@ import com.alumni.admin.bo.UserAppBO;
 import com.alumni.beans.LoginBEAN;
 import com.alumni.beans.ModeratorRequestBean;
 import com.alumni.beans.ReportedUserBEAN;
-import com.alumni.beans.UserRequestBean;
 import com.alumni.bo.ModerratorRequestBO;
 import com.alumni.bo.ReportedUserBO;
 import com.alumni.bo.UserRequestBO;
+import com.alumni.governance.AccountStatus;
+import com.alumni.governance.GovernanceException;
+import com.alumni.governance.MemberGovernanceService;
+import com.alumni.governance.MemberVerificationService;
+import com.alumni.governance.PendingApplication;
+import com.alumni.governance.ReviewDecision;
+import com.alumni.governance.VerificationOutcome;
 import com.alumni.service.EmailDeliveryService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
@@ -36,17 +42,23 @@ public class ModerationController {
     private final ModerratorRequestBO moderatorRequestBO;
     private final ReportedUserBO reportedUserBO;
     private final EmailDeliveryService emailDeliveryService;
+    private final MemberVerificationService memberVerificationService;
+    private final MemberGovernanceService memberGovernanceService;
 
     public ModerationController(UserAppBO documentRequestBO,
                                 UserRequestBO userRequestBO,
                                 ModerratorRequestBO moderatorRequestBO,
                                 ReportedUserBO reportedUserBO,
-                                EmailDeliveryService emailDeliveryService) {
+                                EmailDeliveryService emailDeliveryService,
+                                MemberVerificationService memberVerificationService,
+                                MemberGovernanceService memberGovernanceService) {
         this.documentRequestBO = documentRequestBO;
         this.userRequestBO = userRequestBO;
         this.moderatorRequestBO = moderatorRequestBO;
         this.reportedUserBO = reportedUserBO;
         this.emailDeliveryService = emailDeliveryService;
+        this.memberVerificationService = memberVerificationService;
+        this.memberGovernanceService = memberGovernanceService;
     }
 
     @GetMapping({"/moderation/document-requests", "/admin/userApp.jsp"})
@@ -142,19 +154,19 @@ public class ModerationController {
 
     @GetMapping({"/moderation/user-requests", "/UserReqDisplaySERVLET", "/UserRequest.jsp"})
     public String userRequests(@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
+                               @RequestParam(name = "notice", required = false) String notice,
                                Model model,
                                HttpServletResponse response) {
         requireModerator(user);
         setNoCache(response);
         try {
-            List<UserRequestBean> requests =
-                    userRequestBO.users(user.getM_id(), user.getB_id(), user.getP_id());
+            List<PendingApplication> requests =
+                    memberVerificationService.listPendingApplicationsForModerator(user.getM_id());
             model.addAttribute("userRequests", requests == null ? List.of() : requests);
+            model.addAttribute("notice", verificationNotice(notice));
             return "moderation-user-requests";
-        } catch (ClassNotFoundException | SQLException exception) {
-            logger.error("User request queue could not be loaded", exception);
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "User request queue is temporarily unavailable.", exception);
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
         }
     }
 
@@ -164,41 +176,47 @@ public class ModerationController {
             @RequestParam(name = "tempId", required = false) Integer tempId,
             @RequestParam(name = "tempUID", required = false) Integer legacyTempId,
             @RequestParam(required = false) String decision,
+            @RequestParam(required = false) String reason,
             @PathVariable(name = "tempId", required = false) Integer pathTempId,
             HttpServletResponse response) {
         requireModerator(user);
         setNoCache(response);
         Integer id = pathTempId != null ? pathTempId
                 : (tempId != null ? tempId : legacyTempId);
-        if (id == null || id <= 0
-                || decision == null
-                || (!decision.equalsIgnoreCase("accept") && !decision.equalsIgnoreCase("reject"))) {
+        ReviewDecision parsedDecision;
+        try {
+            parsedDecision = ReviewDecision.parse(decision);
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "User request decision is invalid.", exception);
+        }
+        if (id == null || id <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "User request decision is invalid.");
         }
 
-        UserRequestBean request = userRequestBO.usersInfo(id);
-        if (request == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "User request was not found.");
+        VerificationOutcome outcome;
+        try {
+            outcome = memberVerificationService.castModeratorDecision(
+                    id, user.getM_id(), parsedDecision, reason);
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
         }
-        if (decision.equalsIgnoreCase("accept")) {
-            char[] passwordCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toCharArray();
-            request = userRequestBO.RandomPassword(passwordCharacters, 5, request);
+
+        if (outcome.activated() && outcome.emailId() != null && outcome.generatedPassword() != null) {
             try {
                 emailDeliveryService.sendUserRequestApproval(
-                        request.getEmail_id(), request.getEmail_id(), request.getPassword());
+                        outcome.emailId(), outcome.emailId(), outcome.generatedPassword());
             } catch (MailException e) {
-                logger.error("User-request approval email could not be sent to {}", request.getEmail_id(), e);
-                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                        "Approval email could not be sent; request was not accepted.");
+                logger.error("User-request approval email could not be sent after activation for application {}",
+                        id, e);
             }
-            userRequestBO.AcceptedUsers(request);
-        } else {
-            userRequestBO.RejectedUsers(request);
+            return "redirect:/moderation/user-requests?notice=activated";
         }
-        userRequestBO.DelUsers(request);
-        return "redirect:/moderation/user-requests";
+        if (outcome.resultingStatus() == com.alumni.governance.AccountStatus.INACTIVE) {
+            return "redirect:/moderation/user-requests?notice=rejected";
+        }
+        return "redirect:/moderation/user-requests?notice=recorded";
     }
 
     @GetMapping({"/moderation/moderator-requests", "/ModeratorReqDisplaySERVLET", "/ModeratorRequest.jsp"})
@@ -230,51 +248,39 @@ public class ModerationController {
             HttpServletResponse response) {
         requireModerator(user);
         setNoCache(response);
-        Integer id = pathRequestId != null ? pathRequestId
-                : (requestId != null ? requestId : legacyRequestId);
-        if (id == null || id <= 0
-                || decision == null
-                || (!decision.equalsIgnoreCase("accept") && !decision.equalsIgnoreCase("reject"))) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Moderator request decision is invalid.");
-        }
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                "Only an Administrator may approve or reject moderator appointments.");
+    }
 
-        ModeratorRequestBean selected = moderatorRequestBO.SelcetUser(id);
-        if (selected == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "Moderator request was not found.");
+    @GetMapping("/moderation/members")
+    public String manageableMembers(
+            @SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
+            @RequestParam(name = "notice", required = false) String notice,
+            Model model,
+            HttpServletResponse response) {
+        requireModerator(user);
+        setNoCache(response);
+        model.addAttribute("members", memberGovernanceService.listActiveMembersForModerator());
+        if ("removed".equals(notice)) {
+            model.addAttribute("notice", "Member account removed (soft-deleted) and audit event recorded.");
         }
-        if (decision.equalsIgnoreCase("reject")) {
-            moderatorRequestBO.RejectedModRequest(selected);
-            return "redirect:/moderation/moderator-requests";
-        }
-        if (slot == null || (slot != 1 && slot != 2)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Select moderator slot 1 or 2.");
-        }
+        return "moderation-members";
+    }
 
-        ModeratorRequestBean voter = moderatorRequestBO.selectedAsMod(user.getM_id());
-        if (voter == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "The authenticated member is not registered as a moderator.");
+    @PostMapping("/moderation/members/{memberId}/remove")
+    public String removeMember(
+            @SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
+            @PathVariable int memberId,
+            @RequestParam(required = false) String reason,
+            HttpServletResponse response) {
+        requireModerator(user);
+        setNoCache(response);
+        try {
+            memberGovernanceService.removeMemberByModerator(memberId, user.getM_id(), reason);
+            return "redirect:/moderation/members?notice=removed";
+        } catch (GovernanceException exception) {
+            throw toHttpException(exception);
         }
-        ModeratorRequestBean check = slot == 1
-                ? moderatorRequestBO.checkvote2(voter, selected)
-                : moderatorRequestBO.checkvote(voter, selected);
-        if (check != null && check.getCheckSelction() == 1) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "This moderator may only vote once for the request.");
-        }
-        if (slot == 1) {
-            moderatorRequestBO.mod1vote(voter, selected);
-        } else {
-            moderatorRequestBO.mod2vote(voter, selected);
-        }
-        if (moderatorRequestBO.AcceptByTwo(selected) == 1) {
-            moderatorRequestBO.UserGrantedAsMod(selected);
-            moderatorRequestBO.RejectedModRequest(selected);
-        }
-        return "redirect:/moderation/moderator-requests";
     }
 
     @GetMapping({"/moderation/reported-users", "/ReportedUserViewSERVLET", "/ReportedUser.jsp"})
@@ -330,9 +336,9 @@ public class ModerationController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                     "Authentication is required.");
         }
-        if (user.getRole() != 1) {
+        if (!memberGovernanceService.isActiveModerator(user.getM_id())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Moderator access is required.");
+                    "Active moderator access is required.");
         }
     }
 
@@ -350,5 +356,28 @@ public class ModerationController {
         response.setHeader("Cache-Control", "no-cache,no-store,must-revalidate");
         response.setHeader("Pragma", "no-cache");
         response.setHeader("Expires", "0");
+    }
+
+    private ResponseStatusException toHttpException(GovernanceException exception) {
+        HttpStatus status = switch (exception.kind()) {
+            case BAD_REQUEST -> HttpStatus.BAD_REQUEST;
+            case FORBIDDEN -> HttpStatus.FORBIDDEN;
+            case NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case CONFLICT -> HttpStatus.CONFLICT;
+        };
+        return new ResponseStatusException(status, exception.getMessage(), exception);
+    }
+
+    private String verificationNotice(String notice) {
+        if ("activated".equals(notice)) {
+            return "Quorum reached: member account activated.";
+        }
+        if ("rejected".equals(notice)) {
+            return "Two rejections recorded: application marked inactive.";
+        }
+        if ("recorded".equals(notice)) {
+            return "Decision recorded. Application remains pending review.";
+        }
+        return null;
     }
 }

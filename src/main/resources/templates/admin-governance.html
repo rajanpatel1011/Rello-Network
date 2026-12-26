@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Account governance | Administration</title>
+    <th:block th:replace="~{fragments/admin-layout :: adminAssets}"></th:block>
+</head>
+<body class="admin-page">
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
+<main>
+    <h2>Account &amp; moderator governance</h2>
+    <p th:if="${notice != null}" th:text="${notice}" role="status"></p>
+
+    <section>
+        <h3>Moderator appointment requests</h3>
+        <p th:if="${appointments.isEmpty()}">No moderator appointment requests.</p>
+        <table th:if="${!appointments.isEmpty()}">
+            <thead><tr><th>Member</th><th>Email</th><th>Status</th><th>Decision</th></tr></thead>
+            <tbody>
+            <tr th:each="req : ${appointments}">
+                <td th:text="|${req.firstName} ${req.lastName}|">Member</td>
+                <td th:text="${req.emailId}">Email</td>
+                <td th:text="${req.status}">PENDING_ADMIN_REVIEW</td>
+                <td>
+                    <form th:if="${req.status.name() == 'PENDING_ADMIN_REVIEW'}"
+                          th:action="@{/admin/governance/appointments/{id}(id=${req.requestId})}" method="post">
+                        <input type="text" name="reason" maxlength="500" placeholder="Required reason" required>
+                        <button type="submit" name="decision" value="approve">Approve</button>
+                        <button type="submit" name="decision" value="reject">Reject</button>
+                    </form>
+                    <span th:if="${req.status.name() != 'PENDING_ADMIN_REVIEW'}"
+                          th:text="${req.reason}">Reason</span>
+                    <form th:action="@{/admin/governance/appointments/{id}/delete(id=${req.requestId})}" method="post" style="display:inline-block;margin-left:0.5rem;">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h3>Members &amp; moderators</h3>
+        <p th:if="${members.isEmpty()}">No members found.</p>
+        <table th:if="${!members.isEmpty()}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Member</th>
+                <th>Email</th>
+                <th>Account status</th>
+                <th>Moderator role</th>
+                <th>Role action</th>
+                <th>Status action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${members}">
+                <td th:text="${m.memberId}">1</td>
+                <td th:text="|${m.firstName} ${m.lastName}|">Name</td>
+                <td th:text="${m.emailId}">Email</td>
+                <td th:text="${m.accountStatus}">ACTIVE</td>
+                <td th:text="${m.moderatorRoleStatus}">NONE</td>
+                <td>
+                    <form th:action="@{/admin/governance/members/{id}/moderator(id=${m.memberId})}" method="post">
+                        <input type="text" name="reason" maxlength="500" placeholder="Required reason" required>
+                        <button type="submit" name="action" value="appoint"
+                                th:if="${m.moderatorRoleStatus != 'ACTIVE' and m.accountStatus.name() == 'ACTIVE'}">
+                            Appoint moderator
+                        </button>
+                        <button type="submit" name="action" value="revoke"
+                                th:if="${m.moderatorRoleStatus == 'ACTIVE'}">
+                            Revoke moderator
+                        </button>
+                    </form>
+                </td>
+                <td>
+                    <form th:action="@{/admin/governance/members/{id}/status(id=${m.memberId})}" method="post">
+                        <input type="text" name="reason" maxlength="500" placeholder="Required reason" required>
+                        <select name="status">
+                            <option value="ACTIVE">ACTIVE (restore)</option>
+                            <option value="INACTIVE">INACTIVE (suspend)</option>
+                            <option value="REMOVED">REMOVED (soft-delete)</option>
+                        </select>
+                        <button type="submit">Update status</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h3>Recent governance audit events</h3>
+        <p th:if="${auditEvents.isEmpty()}">No audit events recorded.</p>
+        <table th:if="${!auditEvents.isEmpty()}">
+            <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Transition</th><th>Reason</th></tr></thead>
+            <tbody>
+            <tr th:each="ev : ${auditEvents}">
+                <td th:text="${ev.createdAt}">Time</td>
+                <td th:text="|${ev.actorType}${ev.actorId != null ? ' #' + ev.actorId : ''}|">Actor</td>
+                <td th:text="${ev.action}">Action</td>
+                <td th:text="|${ev.targetType} #${ev.targetId}|">Target</td>
+                <td th:text="|${ev.priorState ?: '—'} -> ${ev.newState ?: '—'}|">Transition</td>
+                <td th:text="${ev.reason ?: '—'}">Reason</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Member verifications | Administration</title>
+    <th:block th:replace="~{fragments/admin-layout :: adminAssets}"></th:block>
+</head>
+<body class="admin-page">
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
+<main>
+    <h2>Member verification overrides</h2>
+    <p th:if="${notice != null}" th:text="${notice}" role="status"></p>
+    <p th:if="${applications.isEmpty()}">No pending or inactive applications.</p>
+    <table th:if="${!applications.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Applicant</th>
+            <th>Enrollment</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Votes</th>
+            <th>Override</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="app : ${applications}">
+            <td th:text="|${app.firstName} ${app.lastName}|">Name</td>
+            <td th:text="${app.enrollmentNo}">Enrollment</td>
+            <td th:text="${app.emailId}">Email</td>
+            <td th:text="${app.status}">PENDING_MODERATOR_REVIEW</td>
+            <td>
+                <div th:text="|${app.approvals}/2 approved, ${app.rejections}/2 rejected|">0/2</div>
+                <ul th:if="${!app.decisions.isEmpty()}">
+                    <li th:each="d : ${app.decisions}"
+                        th:text="|${d.actorType} #${d.actorId}: ${d.decision}${d.reason != null ? ' — ' + d.reason : ''}|">
+                        Vote
+                    </li>
+                </ul>
+            </td>
+            <td>
+                <form th:action="@{/admin/member-verifications/{id}/override(id=${app.applicationId})}" method="post">
+                    <input type="text" name="reason" maxlength="500" placeholder="Required override reason" required>
+                    <button type="submit" name="decision" value="approve">Override approve</button>
+                    <button type="submit" name="decision" value="reject">Override reject</button>
+                </form>
+                <form th:action="@{/admin/member-verifications/{id}/delete(id=${app.applicationId})}" method="post" style="margin-top:0.5rem;">
+                    <button type="submit">Delete request</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

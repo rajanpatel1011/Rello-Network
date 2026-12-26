@@ -6,6 +6,9 @@ import com.alumni.beans.PermisionDrpBEAN;
 import com.alumni.bo.CommentBO;
 import com.alumni.bo.ForumBO;
 import com.alumni.bo.PermisionDrpBO;
+import com.alumni.governance.AccountStatus;
+import com.alumni.governance.MemberGovernanceService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +43,15 @@ class ForumFlowTests {
 
     @MockitoBean
     private PermisionDrpBO permissionBO;
+
+    @MockitoBean
+    private MemberGovernanceService memberGovernanceService;
+
+    @BeforeEach
+    void stubActiveMember() {
+        when(memberGovernanceService.findAccountState(anyInt())).thenReturn(java.util.Optional.of(
+                new MemberGovernanceService.AccountState(AccountStatus.ACTIVE, null)));
+    }
 
     @Test
     void anonymousForumAccessRedirectsToLogin() throws Exception {

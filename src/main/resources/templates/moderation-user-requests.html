@@ -1,23 +1,43 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title>User requests</title></head>
-<body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Member verification queue | Alumni Network</title>
+    <link rel="stylesheet" th:href="@{/css/member.css}">
+</head>
+<body class="member-page moderation-page">
 <header th:replace="~{fragments/member-layout :: memberHeader}"></header>
 <main>
-    <h1>User requests</h1>
-    <p th:if="${userRequests.isEmpty()}">No user requests.</p>
+    <h2>Pending member verification requests</h2>
+    <p th:if="${notice != null}" th:text="${notice}" role="status"></p>
+    <p th:if="${userRequests.isEmpty()}">No pending verification requests.</p>
     <table th:if="${!userRequests.isEmpty()}">
-        <thead><tr><th>Name</th><th>Enrollment</th><th>Email</th><th>Branch</th><th>Pass-out year</th><th>Decision</th></tr></thead>
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Enrollment</th>
+            <th>Email</th>
+            <th>Branch</th>
+            <th>Pass-out year</th>
+            <th>Moderator votes</th>
+            <th>Decision</th>
+        </tr>
+        </thead>
         <tbody>
         <tr th:each="request : ${userRequests}">
-            <td th:text="|${request.f_name} ${request.l_name}|">Name</td>
-            <td th:text="${request.enr_no}">Enrollment</td>
-            <td th:text="${request.email_id}">Email</td>
-            <td th:text="${request.b_name}">Branch</td>
-            <td th:text="${request.p_year}">Year</td>
+            <td th:text="|${request.firstName} ${request.lastName}|">Name</td>
+            <td th:text="${request.enrollmentNo}">Enrollment</td>
+            <td th:text="${request.emailId}">Email</td>
+            <td th:text="${request.branchName}">Branch</td>
+            <td th:text="${request.passoutYear}">Year</td>
             <td>
-                <form th:action="@{/moderation/user-requests/{id}(id=${request.tempUID})}" method="post">
-                    <button type="submit" name="decision" value="accept">Accept</button>
+                <span th:text="|${request.approvals}/2 approved, ${request.rejections}/2 rejected|">0/2 approved</span>
+            </td>
+            <td>
+                <form th:action="@{/moderation/user-requests/{id}(id=${request.applicationId})}" method="post">
+                    <input type="text" name="reason" maxlength="500" placeholder="Optional note">
+                    <button type="submit" name="decision" value="approve">Approve</button>
                     <button type="submit" name="decision" value="reject">Reject</button>
                 </form>
             </td>

@@ -13,7 +13,12 @@ public class LoginDAO {
 		try {
 			con = ConnectionDAO.getConnection();
 			PreparedStatement ps = con.prepareStatement(
-					"select m_Id,u_Id,f_name,l_name,acc_type,b_Id,p_Id,profile_pic from members where u_Id = ? and pwd = ?;");
+					"select m.m_Id,m.u_Id,m.f_name,m.l_name,"
+							+ "case when a.status = 'ACTIVE' then 1 else 0 end as role,"
+							+ "m.b_Id,m.p_Id,m.profile_pic "
+							+ "from members m "
+							+ "left join moderator_role_assignments a on a.member_id = m.m_Id "
+							+ "where m.u_Id = ? and m.pwd = ? and m.account_status = 'ACTIVE';");
 			ps.setString(1, userId);
 			ps.setString(2, password);
 			ResultSet rs = ps.executeQuery();

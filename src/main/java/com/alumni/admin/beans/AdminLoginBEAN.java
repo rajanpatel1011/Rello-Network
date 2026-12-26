@@ -1,8 +1,17 @@
 package com.alumni.admin.beans;
 
 public class AdminLoginBEAN {
+	private Long id;
 	private String userName;
 	private boolean loggedin;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
 
 	public String getUserName() {
 		return userName;
