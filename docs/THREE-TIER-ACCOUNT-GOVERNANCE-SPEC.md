@@ -3,7 +3,7 @@
 ## Status and purpose
 
 - **Status:** Phases A, B, and C implemented and validated on embedded H2; Phase D rollout plan documented. Production migration/rehearsal remains pending.
-- **Purpose:** Define account verification, moderator authority, administrator oversight, and authorization rules for the Alumni Network.
+- **Purpose:** Define account verification, moderator authority, administrator oversight, and authorization rules for the Rello Network.
 - **Related specifications:** `SERVLET-JSP-TO-SPRING-BOOT-THYMELEAF-MIGRATION.md` and `POST-CUTOVER-DATABASE-MIGRATION.md`.
 
 The authorization model has three roles: **Administrator**, **Moderator**, and **Member**. Administrators have superuser access, moderators govern member verification and conduct, and members use the community features. For Members and Moderators, **Active means verified and authorized to use the platform**. An inactive account is not a verified user and cannot use authenticated platform features. An applicant is not an active network role and must not receive member or moderator access before approval.

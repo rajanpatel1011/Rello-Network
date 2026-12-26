@@ -1,0 +1,22 @@
+package com.rello.bo;
+
+import java.sql.SQLException;
+import java.util.List;
+
+import com.rello.beans.MsgBEAN;
+import com.rello.dao.MsgDAO;
+import org.springframework.stereotype.Service;
+
+@Service
+public class MsgBO {
+
+	public List<MsgBEAN> msg(int member_id) throws ClassNotFoundException, SQLException {
+		return new MsgDAO().msg(member_id);
+	}
+
+	public int send(int senderId, Integer recipientId, String recipientName, String text)
+			throws SQLException {
+		return new MsgDAO().send(senderId, recipientId, recipientName, text);
+	}
+
+}

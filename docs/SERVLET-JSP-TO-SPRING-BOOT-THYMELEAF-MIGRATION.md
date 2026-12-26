@@ -61,7 +61,7 @@ Record future database work separately after the application migration is stable
 - [ ] Automated controller/template coverage does not replace full JDBC integration tests against a live production-like database.
 - [ ] Existing DAO patterns, connection management, and SQL remain legacy implementation details; schema and persistence follow-up is tracked in `POST-CUTOVER-DATABASE-MIGRATION.md`.
 - [ ] Delivery through a dedicated production transactional SMTP provider in the target deployment environment has not been verified yet; live external SMTP delivery was verified using Gmail SMTP (`smtp.gmail.com:587` via git-ignored `config/mail.properties`) for small-volume testing, and inbox receipt was confirmed.
-- [x] Keep secrets and local configuration files excluded from version control. The local bootstrap credential file is removed from the repository and remains ignored via `.gitignore`; deployments use `ALUMNI_ADMIN_BOOTSTRAP_USERNAME` and `ALUMNI_ADMIN_BOOTSTRAP_PASSWORD`.
+- [x] Keep secrets and local configuration files excluded from version control. The local bootstrap credential file is removed from the repository and remains ignored via `.gitignore`; deployments use `RELLO_ADMIN_BOOTSTRAP_USERNAME` and `RELLO_ADMIN_BOOTSTRAP_PASSWORD`.
 - [ ] Apply the production database schema patches (`001-phase1-email-verification.sql` and `002-phase3-event-visibility.sql`) as tracked in `POST-CUTOVER-DATABASE-MIGRATION.md`.
 
 ## Migration work plan
@@ -163,7 +163,7 @@ The following pages were present in the legacy `WebContent` tree at specificatio
 
 The entries below are legacy `@WebServlet` mappings, grouped by source package. Migrate each behavior and record any route rename/redirect alongside the replacement.
 
-**Member/community package (`com.alumni.servlet`, 39):**
+**Member/community package (`com.rello.servlet`, 39):**
 
 | Legacy mapping | Legacy class |
 |---|---|
@@ -207,7 +207,7 @@ The entries below are legacy `@WebServlet` mappings, grouped by source package. 
 | `/UserReqDisplaySERVLET` | `UserReqDisplaySERVLET` |
 | `/UserRequestServlet` | `UserRequestServlet` |
 
-**Admin package (`com.alumni.admin.servlet`, 24):**
+**Admin package (`com.rello.admin.servlet`, 24):**
 
 | Legacy mapping | Legacy class |
 |---|---|
@@ -294,4 +294,4 @@ The entries below are legacy `@WebServlet` mappings, grouped by source package. 
 | 2026-11-28 | Verified the Phase 4 changes with `mvn -q verify` (117 tests, no failures), confirmed legacy JSPs/servlet classes/`WEB-INF` are absent from the executable JAR, and smoke-tested public routes and retained static FAQ content. |
 | 2026-11-28 | Recorded deployment-like member/moderator/admin E2E results against an isolated fixture database, including forum, messaging, requests, gallery/profile media, admin academic/content workflows, role denials, sessions, and a report-to-warning flow. Production integrations and a packaged-app retest of gallery file cleanup remain open. |
 | 2026-11-28 | Completed Phase 4 legacy retirement: removed all 46 JSP files, 63 servlet source files, WEB-INF/web.xml, and legacy javax.mail dependencies. Migrated UserRequestBO.Email() and UserAppBO.EmailON/EmailOFF() to EmailDeliveryService (JavaMailSender); added sendUserRequestApproval, sendDocumentRequestReady, and sendDocumentRequestReceived to EmailDeliveryService. Added surefire argLine for Mockito/ByteBuddy on Java 25. 122 tests pass, BUILD SUCCESS. Updated README to reflect cutover-complete state. Created POST-CUTOVER-DATABASE-MIGRATION.md for deferred schema work. |
-| 2026-12-26 | Added file-based mail configuration via git-ignored `config/mail.properties` (with `config/mail.properties.example`), configurable SMTP auth/TLS/timeout properties in `application.properties`, `alumni.email.from` fallback to `${spring.mail.username:}`, and `MailPropertiesTests`. Verified live external SMTP connection, STARTTLS auth, `EmailDeliveryService.sendVerificationCode(...)` send, and inbox delivery via `smtp.gmail.com:587` using a Gmail App Password for small-volume testing. |
+| 2026-12-26 | Added file-based mail configuration via git-ignored `config/mail.properties` (with `config/mail.properties.example`), configurable SMTP auth/TLS/timeout properties in `application.properties`, `rello.email.from` fallback to `${spring.mail.username:}`, and `MailPropertiesTests`. Verified live external SMTP connection, STARTTLS auth, `EmailDeliveryService.sendVerificationCode(...)` send, and inbox delivery via `smtp.gmail.com:587` using a Gmail App Password for small-volume testing. |

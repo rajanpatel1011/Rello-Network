@@ -11,10 +11,10 @@
 	</parent>
 
 	<groupId>com.network</groupId>
-	<artifactId>Alumni-Network</artifactId>
+	<artifactId>Rello-Network</artifactId>
 	<version>1.0.3</version>
-	<name>Alumni Network</name>
-	<description>Alumni Network application migrating from JSP and servlets to Spring Boot and Thymeleaf</description>
+	<name>Rello Network</name>
+	<description>Rello Network application migrating from JSP and servlets to Spring Boot and Thymeleaf</description>
 	<packaging>jar</packaging>
 
 	<properties>

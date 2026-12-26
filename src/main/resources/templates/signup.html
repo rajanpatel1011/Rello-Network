@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign up | Alumni Network</title>
+    <title>Sign up | Rello Network</title>
     <link rel="stylesheet" th:href="@{/css/home.css}">
     <link rel="stylesheet" th:href="@{/css/auth.css}">
     <script th:src="@{/js/registration.js}" defer></script>
 </head>
 <body class="auth-page">
 <header class="site-header">
-    <div class="site-title">C.G. Patel Institute of Technology</div>
+    <div class="site-title">Rello Network</div>
     <nav class="site-nav" aria-label="Main navigation">
         <a th:href="@{/}">Home</a>
         <a th:href="@{/login}">Log in</a>
@@ -19,9 +19,9 @@
 <main class="auth-content auth-content-signup">
     <section class="auth-card auth-card-signup">
         <div class="auth-heading">
-            <p class="auth-eyebrow">Alumni Network</p>
-            <h1>Join the Alumni Network</h1>
-            <p>Tell us a little about yourself to get connected with your alumni community.</p>
+            <p class="auth-eyebrow">Rello Network</p>
+            <h1>Join the Rello Network</h1>
+            <p>Tell us a little about yourself to get connected with your Rello community.</p>
         </div>
         <p class="auth-error" role="alert" th:if="${loadError != null}" th:text="${loadError}"></p>
         <form id="signupForm" class="auth-form auth-form-signup" th:action="@{/EmailVerificationSERVLET}" method="post">

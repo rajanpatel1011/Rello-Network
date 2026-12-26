@@ -9,4 +9,4 @@ config/database.properties
 !.env.example
 .classpath
 .settings
-/Alumni-Network.iml
+/Rello-Network.iml

@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Alumni Network</title>
+    <title>Rello Network</title>
     <link rel="stylesheet" th:href="@{/css/home.css}">
 </head>
 <body class="home-page">
 <header class="site-header">
-    <div class="site-title">C.G. Patel Institute of Technology</div>
+    <div class="site-title">Rello Network</div>
     <nav class="site-nav">
         <a th:href="@{/}">Home</a>
         <a th:href="@{/signup}">Sign up</a>
@@ -17,20 +17,20 @@
 </header>
 <main class="home-content">
     <section class="home-intro">
-        <h1>Alumni Network</h1>
-        <p>Stay connected with your classmates and the CGPIT alumni community.</p>
+        <h1>Rello Network</h1>
+        <p>Stay connected with your classmates and the Rello Network community.</p>
         <div th:if="${session.loginBEAN != null}">
             <p>Signed in as <strong th:text="${session.loginBEAN.userName}">alumnus</strong>.</p>
             <div th:replace="~{fragments/member-nav :: memberNav}"></div>
         </div>
         <div class="home-actions" th:unless="${session.loginBEAN != null}">
-            <a th:href="@{/signup}">Create an alumni account</a>
+            <a th:href="@{/signup}">Create a Rello account</a>
             <span>or</span>
             <a th:href="@{/login}">log in</a>
         </div>
     </section>
     <div class="home-slideshow">
-        <object th:data="@{/photoslide.html}" type="text/html" aria-label="Alumni photo slideshow"></object>
+        <object th:data="@{/photoslide.html}" type="text/html" aria-label="Rello photo slideshow"></object>
     </div>
 </main>
 </body>
