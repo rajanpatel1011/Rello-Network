@@ -279,6 +279,12 @@ public class ModeratorRequestDAO {
 			PreparedStatement ps = (PreparedStatement) con.prepareStatement(s);
 			ps.setInt(1, selectUserBean2.getM_id());
 			ps.executeUpdate();
+			PreparedStatement assignment = con.prepareStatement(
+					"INSERT INTO moderator_role_assignments (member_id, status) "
+							+ "SELECT m_Id, 'ACTIVE' FROM members WHERE m_Id=? AND NOT EXISTS "
+							+ "(SELECT 1 FROM moderator_role_assignments a WHERE a.member_id=members.m_Id)");
+			assignment.setInt(1, selectUserBean2.getM_id());
+			assignment.executeUpdate();
 			String s2 = "INSERT INTO moderator values(?,?)";
 			PreparedStatement ps1 = (PreparedStatement) con.prepareStatement(s2);
 			ps1.setString(1, null);

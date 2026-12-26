@@ -38,7 +38,63 @@ CREATE TABLE IF NOT EXISTS members (
     tot_exp_month VARCHAR(45),
     tot_exp_year VARCHAR(45),
     keyskills VARCHAR(100),
-    mod_Id INTEGER NOT NULL DEFAULT 0
+    mod_Id INTEGER NOT NULL DEFAULT 0,
+    account_status VARCHAR(32) NOT NULL DEFAULT 'ACTIVE'
+        CHECK (account_status IN ('PENDING_EMAIL', 'PENDING_MODERATOR_REVIEW', 'ACTIVE', 'INACTIVE', 'REMOVED'))
+);
+
+CREATE TABLE IF NOT EXISTS moderator_role_assignments (
+  member_id INTEGER NOT NULL PRIMARY KEY,
+  status VARCHAR(16) NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT chk_moderator_role_status CHECK (status IN ('ACTIVE', 'REVOKED'))
+);
+
+CREATE TABLE IF NOT EXISTS member_review_decisions (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  application_id INTEGER NOT NULL,
+  actor_type VARCHAR(16) NOT NULL,
+  actor_id BIGINT NOT NULL,
+  decision VARCHAR(16) NOT NULL,
+  reason VARCHAR(500),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT uk_review_application_actor UNIQUE (application_id, actor_type, actor_id),
+  CONSTRAINT chk_review_actor CHECK (actor_type IN ('MODERATOR', 'ADMINISTRATOR')),
+  CONSTRAINT chk_review_decision CHECK (decision IN ('APPROVE', 'REJECT')),
+  CONSTRAINT chk_review_override_reason CHECK (actor_type <> 'ADMINISTRATOR' OR reason IS NOT NULL)
+);
+
+CREATE TABLE IF NOT EXISTS moderator_appointment_requests (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  member_id INTEGER NOT NULL,
+  status VARCHAR(32) NOT NULL,
+  requested_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  decided_by_admin_id BIGINT,
+  decided_at TIMESTAMP NULL,
+  reason VARCHAR(500),
+  pending_member_id INTEGER GENERATED ALWAYS AS (CASE WHEN status = 'PENDING_ADMIN_REVIEW' THEN member_id END),
+  CONSTRAINT uk_appointment_pending UNIQUE (pending_member_id),
+  CONSTRAINT chk_appointment_status CHECK (status IN ('PENDING_ADMIN_REVIEW', 'APPROVED', 'REJECTED')),
+  CONSTRAINT chk_appointment_decision CHECK (status = 'PENDING_ADMIN_REVIEW'
+    OR (decided_by_admin_id IS NOT NULL AND decided_at IS NOT NULL AND reason IS NOT NULL)),
+  INDEX idx_appointment_member (member_id, status)
+);
+
+CREATE TABLE IF NOT EXISTS governance_audit_events (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  actor_type VARCHAR(16) NOT NULL,
+  actor_id BIGINT,
+  target_type VARCHAR(16) NOT NULL,
+  target_id INTEGER NOT NULL,
+  action VARCHAR(64) NOT NULL,
+  prior_state VARCHAR(32),
+  new_state VARCHAR(32),
+  reason VARCHAR(500),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT chk_audit_actor CHECK (actor_type IN ('ADMINISTRATOR', 'MODERATOR', 'MEMBER', 'SYSTEM')),
+  CONSTRAINT chk_audit_target CHECK (target_type IN ('MEMBER', 'APPLICATION')),
+  INDEX idx_audit_target (target_type, target_id, created_at),
+  INDEX idx_audit_actor (actor_type, actor_id)
 );
 
 CREATE TABLE IF NOT EXISTS permision (

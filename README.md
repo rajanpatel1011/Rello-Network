@@ -30,6 +30,7 @@ mysql -u root -p < src/database/aumninw.sql
 mysql -u root -p aumninw < database/migrations/001-phase1-email-verification.sql
 mysql -u root -p aumninw < database/migrations/002-phase3-event-visibility.sql
 mysql -u root -p aumninw < database/migrations/003-admin-accounts.sql
+mysql -u root -p aumninw < database/migrations/004-account-governance.sql
 mysql -u root -p -e "CREATE USER IF NOT EXISTS 'alumni_local'@'localhost' IDENTIFIED BY 'choose-a-local-password'; GRANT ALL PRIVILEGES ON aumninw.* TO 'alumni_local'@'localhost';"
 export DB_URL=jdbc:mysql://127.0.0.1:3306/aumninw
 export DB_USERNAME=alumni_local

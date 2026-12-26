@@ -58,6 +58,11 @@ public class InitModDAO {
 					ps=con.prepareStatement("UPDATE members SET acc_type=1 WHERE m_Id=?;");
 					ps.setInt(1,bean.getM_Id());
 					ps.executeUpdate();
+					ps=con.prepareStatement("INSERT INTO moderator_role_assignments (member_id, status) "
+							+ "SELECT m_Id, 'ACTIVE' FROM members WHERE m_Id=? AND NOT EXISTS "
+							+ "(SELECT 1 FROM moderator_role_assignments a WHERE a.member_id=members.m_Id)");
+					ps.setInt(1,bean.getM_Id());
+					ps.executeUpdate();
 				}		
 				finally 
 				{
