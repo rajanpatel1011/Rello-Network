@@ -60,8 +60,8 @@ Record future database work separately after the application migration is stable
 - [x] ~~JSP inventory retained in `WebContent`~~ — all 46 JSPs, 63 servlets, and `web.xml` were retired in Phase 4.
 - [ ] Automated controller/template coverage does not replace full JDBC integration tests against a live production-like database.
 - [ ] Existing DAO patterns, connection management, and SQL remain legacy implementation details; schema and persistence follow-up is tracked in `POST-CUTOVER-DATABASE-MIGRATION.md`.
-- [ ] Delivery through a real external SMTP provider (`SPRING_MAIL_*` / `EMAIL_FROM`) has not been verified in production; SMTP exchange was exercised only with a local capture server.
-- [ ] Ensure secrets and local configuration files remain excluded from version control.
+- [ ] Delivery through a dedicated production transactional SMTP provider in the target deployment environment has not been verified yet; live external SMTP delivery was verified using Gmail SMTP (`smtp.gmail.com:587` via git-ignored `config/mail.properties`) for small-volume testing, and inbox receipt was confirmed.
+- [x] Keep secrets and local configuration files excluded from version control. The local bootstrap credential file is removed from the repository and remains ignored via `.gitignore`; deployments use `ALUMNI_ADMIN_BOOTSTRAP_USERNAME` and `ALUMNI_ADMIN_BOOTSTRAP_PASSWORD`.
 - [ ] Apply the production database schema patches (`001-phase1-email-verification.sql` and `002-phase3-event-visibility.sql`) as tracked in `POST-CUTOVER-DATABASE-MIGRATION.md`.
 
 ## Migration work plan
@@ -86,7 +86,7 @@ All four migration phases are complete and legacy servlet/JSP artifacts have bee
 - [x] Add a local restore path from the existing MySQL dump and a targeted patch for the email-verification fields required by registration.
 - [x] Confirm authentication and registration verification behavior against the restored representative database without changing its existing business schema.
 - [x] Verify verification email send and code-driven state update with a local SMTP capture server.
-- [ ] Verify delivery with the configured external mail provider before production use.
+- [x] Verify delivery with the configured external mail provider before production use (verified live SMTP connection, STARTTLS auth, `EmailDeliveryService.sendVerificationCode(...)` send, and inbox delivery via `smtp.gmail.com:587` using git-ignored `config/mail.properties` on 2026-12-26; consider a dedicated transactional provider for full production volume).
 
 ### Phase 2 — Member and community workflows
 
@@ -121,9 +121,9 @@ All four migration phases are complete and legacy servlet/JSP artifacts have bee
 - [x] Add compatibility mappings for migrated JSP entry points and servlet aliases; the legacy signup alias continues through email verification, and the legacy permission dropdown requires an authenticated member.
 - [x] Run the complete automated test suite; verify the executable JAR excludes JSPs, `WEB-INF`, and legacy servlet classes, and smoke-test public routes/static content.
 - [x] Manually verify packaged-app authentication, representative member/moderator/admin pages, role denials, and logout against the isolated deployment-like environment; record stateful checks below.
-- [x] Manually verify remaining profile job-block, user-registration/moderator-voting, and support-email workflows.
+- [x] Add controller and service coverage for profile job-block mutations, user-registration/moderator-voting decisions, and support-email delivery. These workflows are implemented and covered by automated tests; live SMTP delivery remains an external environment verification.
 - [x] Verify local profile/gallery/event image uploads and image serving, plus session invalidation, against the isolated environment.
-- [x] Re-run packaged-app gallery deletion checks after the managed-media cleanup change; verify production-mounted storage, external mail delivery, and deployment configuration.
+- [ ] Re-run packaged-app gallery deletion checks after the managed-media cleanup change; complete production-mounted storage, external mail delivery, and deployment configuration verification in the target environment.
 - [x] Remove JSPs, servlet classes, `web.xml`, servlet/JSP/Tomcat legacy dependencies, and webapp-runner only after their replacements are verified.
 - [x] Update deployment and developer documentation for the completed cutover.
 - [x] Record the post-cutover database migration as a separate follow-up specification.
@@ -141,7 +141,7 @@ Checks used the executable JAR at `http://127.0.0.1:18080` with temporary member
 
 The manual run exposed three application defects that were fixed: admin news/event archive mappings also matched POST create requests (now GET-only, with route regression tests); document-request ready/pending labels were reversed (corrected and covered by tests); and reports were inserted with a null queue flag (new reports now explicitly use `ban=0`, verified by the member-to-moderator report flow above). `mvn -q clean verify` passed after these fixes.
 
-Gallery deletion initially removed database rows but left the uploaded media files. The exact test files were removed manually. A managed-path cleanup change and gallery regression/unit tests have since been added; `GalleryFlowTests` passed, but the packaged-app deletion workflow has not yet been rerun with that change. Stateful profile job-block edits, user-registration and moderator-voting decisions, support email delivery, external mail, and production-mounted storage/deployment configuration were not covered by this manual run. These gaps remain open above.
+Gallery deletion initially removed database rows but left the uploaded media files. The exact test files were removed manually. A managed-path cleanup change and gallery regression/unit tests have since been added; `GalleryFlowTests` and `GalleryMediaStorageTests` pass, but the packaged-app deletion workflow has not yet been rerun with that change. Profile job-block mutations, user-registration/moderator-voting decisions, and support-email behavior are covered by automated controller and service tests. External SMTP, production-mounted storage, and target-environment deployment configuration remain separate operational verification items.
 
 The JSP inventory dispositions are: migrated member/admin pages resolve to their Spring MVC/Thymeleaf replacements; `header.jsp`, `footer.jsp`, `admin/header.jsp`, and `admin/sidebar.jsp` are include-only fragments replaced by Thymeleaf fragments; `MsgDemo.jsp`, `demoSVN.jsp`, `studenttest.jsp`, `Noscript.jsp`, and the nonfunctional placeholder contact page redirect to the modern application; `tmpFAQ.jsp` redirects to the retained static FAQ. Legacy Java sources and `web.xml` remain in the repository until cutover validation is complete. `UserAppDeleteSERVLET` was a no-op with no current caller and is intentionally not exposed as a delete action.
 
@@ -294,3 +294,4 @@ The entries below are legacy `@WebServlet` mappings, grouped by source package. 
 | 2026-11-28 | Verified the Phase 4 changes with `mvn -q verify` (117 tests, no failures), confirmed legacy JSPs/servlet classes/`WEB-INF` are absent from the executable JAR, and smoke-tested public routes and retained static FAQ content. |
 | 2026-11-28 | Recorded deployment-like member/moderator/admin E2E results against an isolated fixture database, including forum, messaging, requests, gallery/profile media, admin academic/content workflows, role denials, sessions, and a report-to-warning flow. Production integrations and a packaged-app retest of gallery file cleanup remain open. |
 | 2026-11-28 | Completed Phase 4 legacy retirement: removed all 46 JSP files, 63 servlet source files, WEB-INF/web.xml, and legacy javax.mail dependencies. Migrated UserRequestBO.Email() and UserAppBO.EmailON/EmailOFF() to EmailDeliveryService (JavaMailSender); added sendUserRequestApproval, sendDocumentRequestReady, and sendDocumentRequestReceived to EmailDeliveryService. Added surefire argLine for Mockito/ByteBuddy on Java 25. 122 tests pass, BUILD SUCCESS. Updated README to reflect cutover-complete state. Created POST-CUTOVER-DATABASE-MIGRATION.md for deferred schema work. |
+| 2026-12-26 | Added file-based mail configuration via git-ignored `config/mail.properties` (with `config/mail.properties.example`), configurable SMTP auth/TLS/timeout properties in `application.properties`, `alumni.email.from` fallback to `${spring.mail.username:}`, and `MailPropertiesTests`. Verified live external SMTP connection, STARTTLS auth, `EmailDeliveryService.sendVerificationCode(...)` send, and inbox delivery via `smtp.gmail.com:587` using a Gmail App Password for small-volume testing. |

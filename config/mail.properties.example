@@ -1,0 +1,18 @@
+# Copy this file to config/mail.properties for local or file-based SMTP configuration.
+# config/mail.properties is git-ignored; never commit real credentials.
+
+spring.mail.host=smtp.example.com
+spring.mail.port=587
+spring.mail.username=
+spring.mail.password=
+
+# Optional sender address (uncomment to override spring.mail.username)
+# alumni.email.from=noreply@example.com
+
+# SMTP transport options (STARTTLS on port 587, or ssl.enable=true on port 465)
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+spring.mail.properties.mail.smtp.ssl.enable=false
+spring.mail.properties.mail.smtp.connectiontimeout=5000
+spring.mail.properties.mail.smtp.timeout=5000
+spring.mail.properties.mail.smtp.writetimeout=5000
