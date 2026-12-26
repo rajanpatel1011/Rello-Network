@@ -1,5 +1,6 @@
 package com.alumni.web;
 
+import com.alumni.admin.bo.UserAppBO;
 import com.alumni.beans.DocRequestAppBean;
 import com.alumni.beans.LoginBEAN;
 import com.alumni.beans.RepotUserBEAN;
@@ -7,10 +8,12 @@ import com.alumni.beans.sendRequestToBecomeModbeans;
 import com.alumni.bo.DocRequestAppBO;
 import com.alumni.bo.SendRequestTobecomeModBO;
 import com.alumni.bo.StudentBO;
+import com.alumni.service.EmailDeliveryService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.mail.MailException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,13 +30,19 @@ public class CommunityController {
     private final DocRequestAppBO docRequestBO;
     private final SendRequestTobecomeModBO moderatorRequestBO;
     private final StudentBO studentBO;
+    private final UserAppBO userAppBO;
+    private final EmailDeliveryService emailDeliveryService;
 
     public CommunityController(DocRequestAppBO docRequestBO,
                                SendRequestTobecomeModBO moderatorRequestBO,
-                               StudentBO studentBO) {
+                               StudentBO studentBO,
+                               UserAppBO userAppBO,
+                               EmailDeliveryService emailDeliveryService) {
         this.docRequestBO = docRequestBO;
         this.moderatorRequestBO = moderatorRequestBO;
         this.studentBO = studentBO;
+        this.userAppBO = userAppBO;
+        this.emailDeliveryService = emailDeliveryService;
     }
 
     @GetMapping({"/document-request", "/DocApp.jsp"})
@@ -72,6 +81,15 @@ public class CommunityController {
             if (docRequestBO.DocRequest(request, user.getM_id(), null) == 0) {
                 throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                         "The document request could not be sent.");
+            }
+            String recipient = userAppBO.getemail(user.getM_id());
+            if (recipient != null && !recipient.isBlank()) {
+                try {
+                    emailDeliveryService.sendDocumentRequestReceived(recipient);
+                } catch (MailException exception) {
+                    logger.error("Document-received email could not be sent for member {}", user.getM_id(), exception);
+                    return "redirect:/document-request?status=sent-email-failed";
+                }
             }
         } catch (SQLException exception) {
             logger.error("Document request could not be sent by member {}", user.getM_id(), exception);
@@ -154,6 +172,9 @@ public class CommunityController {
     private String documentNotice(String status) {
         if ("sent".equals(status)) {
             return "Document request sent.";
+        }
+        if ("sent-email-failed".equals(status)) {
+            return "Document request sent, but the confirmation email could not be delivered.";
         }
         return null;
     }

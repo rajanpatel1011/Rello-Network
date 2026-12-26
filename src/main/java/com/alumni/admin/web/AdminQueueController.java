@@ -11,10 +11,12 @@ import com.alumni.admin.bo.BranchBO;
 import com.alumni.admin.bo.PassoutYearBO;
 import com.alumni.beans.BranchDrpBEAN;
 import com.alumni.beans.PassoutYrDrpBEAN;
+import com.alumni.service.EmailDeliveryService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.mail.MailException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,17 +43,20 @@ public class AdminQueueController {
     private final InitModBO initModBO;
     private final BranchBO branchBO;
     private final PassoutYearBO passoutYearBO;
+    private final EmailDeliveryService emailDeliveryService;
 
     public AdminQueueController(UserAppBO userAppBO,
                                 InitUserBO initUserBO,
                                 InitModBO initModBO,
                                 BranchBO branchBO,
-                                PassoutYearBO passoutYearBO) {
+                                PassoutYearBO passoutYearBO,
+                                EmailDeliveryService emailDeliveryService) {
         this.userAppBO = userAppBO;
         this.initUserBO = initUserBO;
         this.initModBO = initModBO;
         this.branchBO = branchBO;
         this.passoutYearBO = passoutYearBO;
+        this.emailDeliveryService = emailDeliveryService;
     }
 
     @GetMapping({"/admin/user-applications", "/UserAppDiaplySERVLET"})
@@ -92,13 +97,25 @@ public class AdminQueueController {
         try {
             int currentStatus = userAppBO.getStatus(id);
             if (status != null) {
-                if ("pending".equalsIgnoreCase(status)) {
+                if ("ready".equalsIgnoreCase(status)) {
                     currentStatus = 1;
-                } else if ("ready".equalsIgnoreCase(status)) {
+                } else if ("pending".equalsIgnoreCase(status)) {
                     currentStatus = 0;
                 } else {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                             "Application status is invalid.");
+                }
+            }
+            if (currentStatus == 1) {
+                String recipient = userAppBO.getemail(userAppBO.getmem(id));
+                if (recipient != null && !recipient.isBlank()) {
+                    try {
+                        emailDeliveryService.sendDocumentRequestReady(recipient);
+                    } catch (MailException exception) {
+                        logger.error("Document-ready email could not be sent for application {}", id, exception);
+                        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                                "Document-ready email could not be sent; status was not updated.", exception);
+                    }
                 }
             }
             UserAppBEAN update = new UserAppBEAN();

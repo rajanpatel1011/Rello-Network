@@ -1,5 +1,6 @@
 package com.alumni.web;
 
+import com.alumni.admin.bo.UserAppBO;
 import com.alumni.beans.DocRequestAppBean;
 import com.alumni.beans.LoginBEAN;
 import com.alumni.beans.RepotUserBEAN;
@@ -7,10 +8,12 @@ import com.alumni.beans.sendRequestToBecomeModbeans;
 import com.alumni.bo.DocRequestAppBO;
 import com.alumni.bo.SendRequestTobecomeModBO;
 import com.alumni.bo.StudentBO;
+import com.alumni.service.EmailDeliveryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mail.MailSendException;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -41,6 +44,12 @@ class CommunityFlowTests {
     @MockitoBean
     private StudentBO studentBO;
 
+    @MockitoBean
+    private UserAppBO userAppBO;
+
+    @MockitoBean
+    private EmailDeliveryService emailDeliveryService;
+
     @Test
     void anonymousCommunityRequestsRedirectToLogin() throws Exception {
         mockMvc.perform(get("/document-request"))
@@ -52,6 +61,7 @@ class CommunityFlowTests {
     @Test
     void documentRequestUsesAuthenticatedMemberId() throws Exception {
         when(docRequestBO.DocRequest(any(DocRequestAppBean.class), eq(7), isNull())).thenReturn(1);
+        when(userAppBO.getemail(7)).thenReturn("member@example.com");
 
         mockMvc.perform(post("/DocRequestAppSERVLET")
                 .session(session(authenticatedMember(7)))
@@ -64,7 +74,30 @@ class CommunityFlowTests {
         org.mockito.ArgumentCaptor<DocRequestAppBean> captor =
                 org.mockito.ArgumentCaptor.forClass(DocRequestAppBean.class);
         verify(docRequestBO).DocRequest(captor.capture(), eq(7), isNull());
+        verify(emailDeliveryService).sendDocumentRequestReceived("member@example.com");
         org.junit.jupiter.api.Assertions.assertEquals("Degree certificate", captor.getValue().getSubject());
+    }
+
+    @Test
+    void documentRequestMailFailureRedirectsWithExplicitNotice() throws Exception {
+        when(docRequestBO.DocRequest(any(DocRequestAppBean.class), eq(7), isNull())).thenReturn(1);
+        when(userAppBO.getemail(7)).thenReturn("member@example.com");
+        org.mockito.Mockito.doThrow(new MailSendException("SMTP down"))
+                .when(emailDeliveryService).sendDocumentRequestReceived("member@example.com");
+
+        mockMvc.perform(post("/document-request")
+                .session(session(authenticatedMember(7)))
+                .param("subject", "Degree certificate")
+                .param("description", "Please prepare my degree certificate."))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/document-request?status=sent-email-failed"));
+
+        mockMvc.perform(get("/document-request")
+                .session(session(authenticatedMember(7)))
+                .param("status", "sent-email-failed"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "confirmation email could not be delivered")));
     }
 
     @Test
@@ -76,6 +109,7 @@ class CommunityFlowTests {
                 .andExpect(status().isBadRequest());
 
         verify(docRequestBO, never()).DocRequest(any(DocRequestAppBean.class), anyInt(), isNull());
+        verify(emailDeliveryService, never()).sendDocumentRequestReceived(any());
     }
 
     @Test

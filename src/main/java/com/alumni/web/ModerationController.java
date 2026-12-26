@@ -116,6 +116,18 @@ public class ModerationController {
                             "Document request status is invalid.");
                 }
             }
+            if (current == 1) {
+                String recipient = documentRequestBO.getemail(documentRequestBO.getmem(id));
+                if (recipient != null && !recipient.isBlank()) {
+                    try {
+                        emailDeliveryService.sendDocumentRequestReady(recipient);
+                    } catch (MailException exception) {
+                        logger.error("Document-ready email could not be sent for request {}", id, exception);
+                        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                                "Document-ready email could not be sent; status was not updated.", exception);
+                    }
+                }
+            }
             UserAppBEAN update = new UserAppBEAN();
             update.setDoc_Id(id);
             update.setStatus(current);

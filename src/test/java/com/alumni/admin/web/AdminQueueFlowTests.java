@@ -15,10 +15,12 @@ import com.alumni.admin.dao.UserAppDAO;
 import com.alumni.beans.BranchDrpBEAN;
 import com.alumni.beans.PassoutYrDrpBEAN;
 import com.alumni.dao.ConnectionDAO;
+import com.alumni.service.EmailDeliveryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mail.MailSendException;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -57,6 +59,9 @@ class AdminQueueFlowTests {
 
     @MockitoBean
     private PassoutYearBO passoutYearBO;
+
+    @MockitoBean
+    private EmailDeliveryService emailDeliveryService;
 
     @Test
     void applicationQueueLoadsAsEmptyWhenNoApplicationsExist() throws Exception {
@@ -164,6 +169,8 @@ class AdminQueueFlowTests {
     @Test
     void authenticatedAdminCanUpdateApplicationStatus() throws Exception {
         when(userAppBO.getStatus(12)).thenReturn(1);
+        when(userAppBO.getmem(12)).thenReturn(42);
+        when(userAppBO.getemail(42)).thenReturn("asha@example.com");
 
         mockMvc.perform(post("/admin/user-applications/12/status")
                 .session(session(admin()))
@@ -171,6 +178,39 @@ class AdminQueueFlowTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/user-applications"));
 
+        verify(emailDeliveryService).sendDocumentRequestReady("asha@example.com");
+        verify(userAppBO).updateAppStatus(
+                org.mockito.ArgumentMatchers.argThat(update ->
+                        update.getDoc_Id() == 12 && update.getStatus() == 1));
+    }
+
+    @Test
+    void adminApplicationReadyEmailFailureLeavesStatusUnchanged() throws Exception {
+        when(userAppBO.getStatus(12)).thenReturn(1);
+        when(userAppBO.getmem(12)).thenReturn(42);
+        when(userAppBO.getemail(42)).thenReturn("asha@example.com");
+        org.mockito.Mockito.doThrow(new MailSendException("SMTP down"))
+                .when(emailDeliveryService).sendDocumentRequestReady("asha@example.com");
+
+        mockMvc.perform(post("/admin/user-applications/12/status")
+                .session(session(admin()))
+                .param("status", "ready"))
+                .andExpect(status().isServiceUnavailable());
+
+        verify(userAppBO, never()).updateAppStatus(any());
+    }
+
+    @Test
+    void adminMarkingApplicationPendingDoesNotSendReadyEmail() throws Exception {
+        when(userAppBO.getStatus(12)).thenReturn(0);
+
+        mockMvc.perform(post("/admin/user-applications/12/status")
+                .session(session(admin()))
+                .param("status", "pending"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/user-applications"));
+
+        verify(emailDeliveryService, never()).sendDocumentRequestReady(any());
         verify(userAppBO).updateAppStatus(
                 org.mockito.ArgumentMatchers.argThat(update ->
                         update.getDoc_Id() == 12 && update.getStatus() == 0));

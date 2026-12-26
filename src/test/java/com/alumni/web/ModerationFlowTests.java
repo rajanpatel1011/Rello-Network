@@ -135,6 +135,8 @@ class ModerationFlowTests {
     @Test
     void moderatorCanMarkDocumentRequestReady() throws Exception {
         when(documentRequestBO.getStatus(12)).thenReturn(1);
+        when(documentRequestBO.getmem(12)).thenReturn(42);
+        when(documentRequestBO.getemail(42)).thenReturn("asha@example.com");
 
         mockMvc.perform(post("/moderation/document-requests/12/status")
                 .session(session(member(7, 1)))
@@ -142,8 +144,25 @@ class ModerationFlowTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/moderation/document-requests"));
 
+        verify(emailDeliveryService).sendDocumentRequestReady("asha@example.com");
         verify(documentRequestBO).updateAppStatus(org.mockito.ArgumentMatchers.argThat(request ->
                 request.getDoc_Id() == 12 && request.getStatus() == 1));
+    }
+
+    @Test
+    void documentRequestReadyEmailFailureLeavesStatusUnchanged() throws Exception {
+        when(documentRequestBO.getStatus(12)).thenReturn(1);
+        when(documentRequestBO.getmem(12)).thenReturn(42);
+        when(documentRequestBO.getemail(42)).thenReturn("asha@example.com");
+        org.mockito.Mockito.doThrow(new org.springframework.mail.MailSendException("SMTP down"))
+                .when(emailDeliveryService).sendDocumentRequestReady("asha@example.com");
+
+        mockMvc.perform(post("/moderation/document-requests/12/status")
+                .session(session(member(7, 1)))
+                .param("status", "ready"))
+                .andExpect(status().isServiceUnavailable());
+
+        verify(documentRequestBO, org.mockito.Mockito.never()).updateAppStatus(org.mockito.ArgumentMatchers.any());
     }
 
     @Test
@@ -156,6 +175,8 @@ class ModerationFlowTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/moderation/document-requests"));
 
+        verify(emailDeliveryService, org.mockito.Mockito.never())
+                .sendDocumentRequestReady(org.mockito.ArgumentMatchers.anyString());
         verify(documentRequestBO).updateAppStatus(org.mockito.ArgumentMatchers.argThat(request ->
                 request.getDoc_Id() == 12 && request.getStatus() == 0));
     }
