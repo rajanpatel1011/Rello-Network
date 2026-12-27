@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "spring-boot",
+            "name": "Spring Boot: Rello Network",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.rello.RelloNetworkApplication",
+            "projectName": "Rello-Network",
+            "args": [],
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-RelloNetworkApplication<com.network-Rello-Network>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.rello.RelloNetworkApplication",
+            "projectName": "com.network-Rello-Network",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

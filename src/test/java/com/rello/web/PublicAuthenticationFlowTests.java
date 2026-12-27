@@ -50,7 +50,8 @@ class PublicAuthenticationFlowTests {
 			mockMvc.perform(get("/"))
 					.andExpect(status().isOk())
 					.andExpect(view().name("home"))
-					.andExpect(content().string(org.hamcrest.Matchers.containsString("Rello Network")));
+					.andExpect(content().string(org.hamcrest.Matchers.containsString("Rello Network")))
+					.andExpect(content().string(org.hamcrest.Matchers.containsString("Create account")));
 			mockMvc.perform(get("/index.jsp"))
 					.andExpect(status().isOk())
 					.andExpect(view().name("home"));

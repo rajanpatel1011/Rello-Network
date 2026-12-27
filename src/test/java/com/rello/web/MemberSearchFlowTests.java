@@ -110,7 +110,7 @@ class MemberSearchFlowTests {
 				.param("optionseleced", "1"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("member-search"))
-				.andExpect(content().string(containsString("Find members")));
+				.andExpect(content().string(containsString("Explore community")));
 
 		verify(searchMembersBO, never()).getSearchMembers(
 				org.mockito.ArgumentMatchers.anyString(),

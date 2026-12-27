@@ -2,7 +2,10 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
 <header class="member-header" th:fragment="memberHeader">
-    <h1>Rello Network</h1>
+    <h1 class="member-brand">
+        <img th:src="@{/images/rello-logo.jpg}" alt="" width="52" height="52">
+        <span>Rello Network</span>
+    </h1>
     <div th:replace="~{fragments/member-nav :: memberNav}"></div>
 </header>
 

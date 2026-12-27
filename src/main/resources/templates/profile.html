@@ -52,12 +52,12 @@
                 <dt>Degree</dt><dd th:text="${profile.education.degree}">Degree</dd>
                 <dt>Field</dt><dd th:text="${profile.education.branch}">Field</dd>
                 <dt>Graduation year</dt><dd th:text="${profile.education.passOutYear}">Year</dd>
-                <dt>College</dt><dd th:text="${profile.education.collegeName}">College</dd>
+                <dt>Organization</dt><dd th:text="${profile.education.collegeName}">Organization</dd>
             </dl>
             <dl th:if="${profile.othereducation != null}">
                 <dt>Other education</dt><dd th:text="${profile.othereducation.course}">Course</dd>
                 <dt>Year</dt><dd th:text="${profile.othereducation.passoutYear}">Year</dd>
-                <dt>Institution</dt><dd th:text="${profile.othereducation.collegeName}">Institution</dd>
+                <dt>Additional organization</dt><dd th:text="${profile.othereducation.collegeName}">Additional organization</dd>
             </dl>
         </section>
 

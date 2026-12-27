@@ -3,8 +3,8 @@ body.auth-page {
     min-height: 100vh;
     flex-direction: column;
     margin: 0;
-    color: #302823;
-    background: #f4ecdd;
+    color: #171b3a;
+    background: #fffaf1;
     font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -24,10 +24,10 @@ body.auth-page {
 .auth-card {
     width: min(100%, 460px);
     padding: clamp(1.5rem, 5vw, 2.5rem);
-    border: 1px solid rgba(48, 40, 35, .08);
+    border: 3px solid #d7ad45;
     border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 12px 32px rgba(48, 40, 35, .12);
+    background: #fffdf7;
+    box-shadow: 0 12px 32px rgba(23, 27, 58, .14);
 }
 
 .auth-card-signup {
@@ -41,7 +41,7 @@ body.auth-page {
 
 .auth-eyebrow {
     margin: 0 0 .45rem;
-    color: #c94318;
+    color: #91252f;
     font-size: .8rem;
     font-weight: 700;
     letter-spacing: .12em;
@@ -50,13 +50,13 @@ body.auth-page {
 
 .auth-heading h1 {
     margin: 0;
-    color: #302823;
+    color: #171b3a;
     font-size: clamp(1.8rem, 5vw, 2.25rem);
 }
 
 .auth-heading > p:last-child {
     margin: .65rem 0 0;
-    color: #6b625d;
+    color: #555168;
     line-height: 1.5;
 }
 
@@ -83,7 +83,7 @@ body.auth-page {
 .auth-gender legend {
     display: block;
     margin-bottom: .4rem;
-    color: #413832;
+    color: #171b3a;
     font-size: .92rem;
     font-weight: 700;
 }
@@ -93,17 +93,17 @@ body.auth-page {
     width: 100%;
     min-height: 44px;
     padding: .65rem .75rem;
-    border: 1px solid #cfc7c1;
+    border: 1px solid #d8cba6;
     border-radius: 6px;
-    color: #302823;
+    color: #171b3a;
     background: #fff;
     font: inherit;
 }
 
 .auth-field input:focus,
 .auth-field select:focus {
-    border-color: #f25c27;
-    outline: 3px solid rgba(242, 92, 39, .18);
+    border-color: #91252f;
+    outline: 3px solid rgba(145, 37, 47, .16);
 }
 
 .auth-button {
@@ -112,8 +112,8 @@ body.auth-page {
     padding: .7rem 1rem;
     border: 0;
     border-radius: 6px;
-    color: #fff;
-    background: #e95220;
+    color: #171b3a;
+    background: #d7ad45;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
@@ -122,7 +122,7 @@ body.auth-page {
 
 .auth-button:hover:not(:disabled),
 .auth-button:focus-visible {
-    background: #c94318;
+    background: #c29a38;
 }
 
 .auth-button:disabled {
@@ -164,7 +164,7 @@ body.auth-page {
 }
 
 .auth-gender input {
-    accent-color: #e95220;
+    accent-color: #91252f;
 }
 
 #verificationForm[hidden] {
@@ -193,12 +193,12 @@ body.auth-page {
     justify-content: center;
     gap: .35rem .65rem;
     margin: 1.25rem 0 0;
-    color: #6b625d;
+    color: #555168;
     font-size: .92rem;
 }
 
 .auth-links a {
-    color: #c94318;
+    color: #91252f;
     font-weight: 700;
     text-decoration: none;
 }

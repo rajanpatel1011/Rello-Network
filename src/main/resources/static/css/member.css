@@ -1,12 +1,12 @@
 :root {
     color-scheme: light;
-    --member-ink: #2c2724;
-    --member-muted: #746b65;
-    --member-orange: #ef5b2a;
-    --member-orange-dark: #bd421b;
-    --member-border: #e5ddd6;
-    --member-surface: #fff;
-    --member-background: #f5f2ef;
+    --member-ink: #171b3a;
+    --member-muted: #555168;
+    --member-orange: #d7ad45;
+    --member-orange-dark: #91252f;
+    --member-border: #e4d4aa;
+    --member-surface: #fffdf7;
+    --member-background: #fffaf1;
 }
 
 * {
@@ -24,8 +24,8 @@ body.member-page {
 
 .member-page .member-header {
     padding: 1.25rem clamp(1rem, 5vw, 4rem) 1rem;
-    color: #fff;
-    background: #29211e;
+    color: #fffaf1;
+    background: #171b3a;
     border-bottom: 4px solid var(--member-orange);
 }
 
@@ -34,6 +34,20 @@ body.member-page {
     margin: 0 auto .9rem;
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.member-header h1.member-brand {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.member-brand img {
+    width: 52px;
+    height: 52px;
+    border: 2px solid var(--member-orange);
+    border-radius: 50%;
+    object-fit: cover;
 }
 
 .member-header nav,
@@ -93,7 +107,7 @@ body.member-page {
 
 .member-page button:hover,
 .member-page button:focus-visible {
-    background: #973412;
+    background: #7a1b25;
 }
 
 .member-page main {
@@ -201,7 +215,7 @@ body.member-page {
 
 .profile-page section h3 {
     margin: 0 0 .75rem;
-    color: #49362d;
+    color: #171b3a;
     font-size: 1.15rem;
 }
 
@@ -289,7 +303,7 @@ body.member-page {
 
 .edit-profile-page main > form > fieldset legend {
     padding: 0 .4rem;
-    color: #49362d;
+    color: #171b3a;
     font-weight: 700;
 }
 
@@ -398,7 +412,7 @@ body.member-page {
     margin-top: 3rem;
     padding: 1.25rem;
     color: #eee8e2;
-    background: #29211e;
+    background: #171b3a;
     text-align: center;
 }
 
@@ -466,7 +480,7 @@ body.member-page {
 .gallery-page main > section > h3,
 .gallery-album-page main > section > h3 {
     margin: 0 0 1rem;
-    color: #49362d;
+    color: #171b3a;
     font-size: 1.2rem;
 }
 
@@ -772,7 +786,7 @@ body.member-page {
 
 .moderation-page main > article h2 {
     margin: 0 0 .65rem;
-    color: #49362d;
+    color: #171b3a;
     font-size: 1.2rem;
 }
 

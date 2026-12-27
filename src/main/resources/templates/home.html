@@ -4,34 +4,64 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Rello Network</title>
+    <link rel="icon" th:href="@{/images/rello-logo.jpg}" type="image/jpeg">
     <link rel="stylesheet" th:href="@{/css/home.css}">
 </head>
 <body class="home-page">
 <header class="site-header">
-    <div class="site-title">Rello Network</div>
+    <a class="site-title" th:href="@{/}" aria-label="Rello Network home">
+        <img th:src="@{/images/rello-logo.jpg}" alt="" width="54" height="54">
+        <span>Rello Network</span>
+    </a>
     <nav class="site-nav">
         <a th:href="@{/}">Home</a>
-        <a th:href="@{/signup}">Sign up</a>
-        <a th:href="@{/login}">Log in</a>
+        <th:block th:if="${session.loginBEAN == null}">
+            <a th:href="@{/signup}">Sign up</a>
+            <a class="site-nav-primary" th:href="@{/login}">Log in</a>
+        </th:block>
+        <th:block th:if="${session.loginBEAN != null}">
+            <a th:href="@{/members}">Explore community</a>
+            <a th:href="@{/forum}">Forum</a>
+            <a th:href="@{/messages}">Messages</a>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">Log out</button>
+            </form>
+        </th:block>
     </nav>
 </header>
 <main class="home-content">
-    <section class="home-intro">
-        <h1>Rello Network</h1>
-        <p>Stay connected with your classmates and the Rello Network community.</p>
-        <div th:if="${session.loginBEAN != null}">
-            <p>Signed in as <strong th:text="${session.loginBEAN.userName}">alumnus</strong>.</p>
-            <div th:replace="~{fragments/member-nav :: memberNav}"></div>
+    <section class="home-hero">
+        <div class="home-intro" th:unless="${session.loginBEAN != null}">
+            <p class="home-eyebrow">Find your community</p>
+            <h1>Connect through what you care about</h1>
+            <p>Rello Network is a place to share ideas, interests, projects, and meaningful conversations.</p>
+            <div class="home-actions">
+                <a class="home-action-primary" th:href="@{/signup}">Create account</a>
+                <a class="home-action-secondary" th:href="@{/login}">Log in</a>
+            </div>
         </div>
-        <div class="home-actions" th:unless="${session.loginBEAN != null}">
-            <a th:href="@{/signup}">Create a Rello account</a>
-            <span>or</span>
-            <a th:href="@{/login}">log in</a>
+        <div class="home-intro" th:if="${session.loginBEAN != null}">
+            <p class="home-eyebrow">Welcome back</p>
+            <h1 th:text="${session.loginBEAN.userName}">Rello member</h1>
+            <p>Pick up conversations, discover people, or share something with the community.</p>
+            <div class="home-actions">
+                <a class="home-action-primary" th:href="@{/forum}">Visit forum</a>
+                <a class="home-action-secondary" th:href="@{/members}">Explore community</a>
+            </div>
+        </div>
+        <div class="home-brand-panel" aria-label="Rello Network">
+            <img th:src="@{/images/rello-logo.jpg}" alt="Rello Network logo" width="420" height="420">
+            <p>Ideas</p>
+            <p>Interests</p>
+            <p>Community</p>
         </div>
     </section>
-    <div class="home-slideshow">
-        <object th:data="@{/photoslide.html}" type="text/html" aria-label="Rello photo slideshow"></object>
-    </div>
+    <section class="home-shortcuts" th:if="${session.loginBEAN != null}" aria-label="Member shortcuts">
+        <a th:href="@{/profileSERVLET}"><strong>Profile</strong><span>Manage your profile</span></a>
+        <a th:href="@{/members}"><strong>Community</strong><span>Explore people and interests</span></a>
+        <a th:href="@{/forum}"><strong>Forum</strong><span>Join conversations</span></a>
+        <a th:href="@{/gallery}"><strong>Gallery</strong><span>Browse shared moments</span></a>
+    </section>
 </main>
 </body>
 </html>

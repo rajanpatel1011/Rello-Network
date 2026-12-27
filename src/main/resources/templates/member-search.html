@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Find members | Rello Network</title>
+    <title>Explore community | Rello Network</title>
     <link rel="stylesheet" th:href="@{/css/member.css}">
 </head>
 <body class="member-page member-search-page">
 <header th:replace="~{fragments/member-layout :: memberHeader}"></header>
 <main>
-    <h2>Find members</h2>
+    <h2>Explore community</h2>
     <form th:action="@{/members/search}" method="post">
         <label for="searchText">Name</label>
         <input id="searchText" name="st" type="search" maxlength="50" th:value="${searchText}">

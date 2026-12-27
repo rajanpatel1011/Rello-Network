@@ -9,7 +9,10 @@
 </head>
 <body class="auth-page">
 <header class="site-header">
-    <div class="site-title">Rello Network</div>
+    <a class="site-title" th:href="@{/}">
+        <img th:src="@{/images/rello-logo.jpg}" alt="" width="54" height="54">
+        <span>Rello Network</span>
+    </a>
     <nav class="site-nav" aria-label="Main navigation">
         <a th:href="@{/}">Home</a>
         <a th:href="@{/signup}">Sign up</a>
@@ -20,7 +23,7 @@
         <div class="auth-heading">
             <p class="auth-eyebrow">Rello Network</p>
             <h1>Log in</h1>
-            <p>Welcome back. Sign in to reconnect with your Rello community.</p>
+            <p>Welcome back. Sign in to connect through shared interests and ideas.</p>
         </div>
         <p class="auth-error" role="alert" th:if="${error != null}" th:text="${error}"></p>
         <form id="loginForm" class="auth-form" th:action="@{/Login}" method="post">

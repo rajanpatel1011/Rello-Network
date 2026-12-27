@@ -1,12 +1,12 @@
 :root {
     color-scheme: light;
-    --admin-ink: #292521;
-    --admin-muted: #716b65;
-    --admin-orange: #f25c27;
-    --admin-orange-dark: #c94318;
-    --admin-border: #e4ded8;
-    --admin-surface: #fff;
-    --admin-page: #f4f2ef;
+    --admin-ink: #171b3a;
+    --admin-muted: #555168;
+    --admin-orange: #d7ad45;
+    --admin-orange-dark: #91252f;
+    --admin-border: #e4d4aa;
+    --admin-surface: #fffdf7;
+    --admin-page: #fffaf1;
 }
 
 * {
@@ -297,6 +297,7 @@ body.admin-page main {
     border-radius: 4px;
 }
 
+.admin-page main > nav[aria-label="Administrator workflows"],
 .admin-page main > nav[aria-label="Moderator workflows"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -304,6 +305,7 @@ body.admin-page main {
     margin-top: 1.5rem;
 }
 
+.admin-page main > nav[aria-label="Administrator workflows"] a,
 .admin-page main > nav[aria-label="Moderator workflows"] a {
     padding: 1rem;
     border: 1px solid var(--admin-border);
@@ -314,6 +316,7 @@ body.admin-page main {
     text-decoration: none;
 }
 
+.admin-page main > nav[aria-label="Administrator workflows"] a:hover,
 .admin-page main > nav[aria-label="Moderator workflows"] a:hover {
     border-color: var(--admin-orange);
     background: #fff8f4;
@@ -326,17 +329,28 @@ body.admin-login-page {
     place-items: center;
     padding: 1.25rem;
     color: var(--admin-ink);
-    background: linear-gradient(135deg, #f4ecdd, #f7f3ef);
+    background:
+        radial-gradient(circle at 50% 20%, rgba(215, 173, 69, .18), transparent 28rem),
+        var(--admin-page);
     font-family: Arial, Helvetica, sans-serif;
 }
 
 .admin-login-card {
     width: min(100%, 28rem);
     padding: clamp(1.5rem, 5vw, 2.5rem);
-    border: 1px solid var(--admin-border);
+    border: 3px solid var(--admin-orange);
     border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 12px 32px rgba(37, 29, 27, .12);
+    background: var(--admin-surface);
+    box-shadow: 0 18px 45px rgba(23, 27, 58, .16);
+    text-align: center;
+}
+
+.admin-login-logo {
+    display: block;
+    margin: 0 auto .75rem;
+    border: 2px solid var(--admin-orange);
+    border-radius: 50%;
+    object-fit: cover;
 }
 
 .admin-eyebrow {
@@ -351,6 +365,7 @@ body.admin-login-page {
 .admin-login-card h1 {
     margin: 0 0 1.4rem;
     font-size: 1.9rem;
+    color: var(--admin-ink);
 }
 
 .admin-error {

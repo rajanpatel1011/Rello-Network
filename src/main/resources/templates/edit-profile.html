@@ -63,7 +63,7 @@
                         th:selected="${form.degreeId == degree.degreeId}">Degree</option>
             </select>
 
-            <label for="collegeName">College or institution</label>
+            <label for="collegeName">Organization</label>
             <input id="collegeName" name="collegeName" type="text" maxlength="50"
                    th:value="${form.collegeName}" required>
 
@@ -75,7 +75,7 @@
             <input id="otherPassoutYear" name="otherPassoutYear" type="text" maxlength="50"
                    th:value="${form.otherPassoutYear}">
 
-            <label for="otherCollegeName">Other institution</label>
+            <label for="otherCollegeName">Additional organization</label>
             <input id="otherCollegeName" name="otherCollegeName" type="text" maxlength="50"
                    th:value="${form.otherCollegeName}">
         </fieldset>

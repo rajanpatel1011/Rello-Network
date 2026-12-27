@@ -9,7 +9,10 @@
 </head>
 <body class="auth-page">
 <header class="site-header">
-    <div class="site-title">Rello Network</div>
+    <a class="site-title" th:href="@{/}">
+        <img th:src="@{/images/rello-logo.jpg}" alt="" width="54" height="54">
+        <span>Rello Network</span>
+    </a>
     <nav class="site-nav" aria-label="Main navigation">
         <a th:href="@{/}">Home</a>
         <a th:href="@{/login}">Log in</a>
